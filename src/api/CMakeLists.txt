@@ -35,3 +35,12 @@ set_target_properties(libncapi
   IMPORT_SUFFIX "${CMAKE_STATIC_LIBRARY_SUFFIX}"
 )
 target_include_directories(libncapi PUBLIC ${LIBNC_INCLUDE})
+
+include(GNUInstallDirs)
+
+install(
+  TARGETS libncapi
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)

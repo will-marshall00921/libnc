@@ -19,7 +19,6 @@
 #endif // LIBNC_EXPORT
 
 namespace nc {
-
   class LIBNC_EXPORT Code {
     public:
       enum Type {
