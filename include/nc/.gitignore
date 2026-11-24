@@ -1,0 +1,5 @@
+# libnc -- include\nc\.gitignore
+# Author: Will Marshall
+# Created: 11/23/2026, 7:05:30 PM
+
+machine_state.hpp

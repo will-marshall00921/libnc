@@ -1,0 +1,31 @@
+# libnc -- CMakeLists.txt
+# Author: Will Marshall
+# Created: 11/23/2026, 4:11:25 PM
+
+cmake_minimum_required(VERSION 3.14)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+    message(FATAL_ERROR 
+        "In-source builds are disabled.\n"
+        "Please remove CMakeCache.txt and the CMakeFiles directory, then run:\n"
+        "  cmake -B build"
+    )
+endif()
+
+project(libnc VERSION 0.2.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(LIBNC_STATIC "Enable static build of the library API" OFF)
+option(LIBNC_TESTS "Enable building the libncapi tests" ON)
+
+set(LIBNC_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+add_subdirectory("src/api" "${CMAKE_CURRENT_BINARY_DIR}/api")
+
+if (${LIBNC_TESTS})
+  enable_testing()
+  add_subdirectory("src/api/tests" "${CMAKE_CURRENT_BINARY_DIR}/api/tests")
+  message(STATUS "libncapi tests enabled!")
+endif()
