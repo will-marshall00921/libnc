@@ -217,21 +217,29 @@ std::string nc::Block::modal_str() const noexcept {
     if (!is_starting_code) { ss << " "; }
     ss << nc::Code(nc::Code::G20);
     is_starting_code = false;
-  }
-  if (is_g21()) {
+  } else if (is_g21()) {
     if (!is_starting_code) { ss << " "; }
     ss << nc::Code(nc::Code::G21);
-    is_starting_code = false;
-  }
-  if (is_g90()) {
-    if (!is_starting_code) { ss << " "; }
-    ss << nc::Code(nc::Code::G90);
     is_starting_code = false;
   }
   if (is_g91()) {
     if (!is_starting_code) { ss << " "; }
     ss << nc::Code(nc::Code::G91);
     is_starting_code = false;
+  } else if (is_g90()) {
+    if (!is_starting_code) { ss << " "; }
+    ss << nc::Code(nc::Code::G90);
+    is_starting_code = false;
+  }
+  if (is_g17()) {
+    if (!is_starting_code) { ss << " "; }
+    ss << nc::Code::G17;
+  } else if (is_g18()) {
+    if (!is_starting_code) { ss << " "; }
+    ss << nc::Code::G18;
+  } else if (is_g19()) {
+    if (!is_starting_code) { ss << " "; }
+    ss << nc::Code::G19;
   }
   return ss.str();
 }

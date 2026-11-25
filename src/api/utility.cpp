@@ -60,7 +60,8 @@ bool nc::write_program(const std::string& fpath, const Program& prog) noexcept {
     if (!block_modal_commands.empty()) {
       file << block_modal_commands << "\n";
     }
-    file << block.as_str() << "\n";
+    const std::string block_command = block.as_str();
+    if (!block_command.empty()) { file << block.as_str() << "\n"; }
   }
 
   return true;

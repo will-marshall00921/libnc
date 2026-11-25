@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
       }
       combined_program.reserve(input_program.size() + combined_program.size());
       combined_program.insert(combined_program.end(), input_program.begin(), input_program.end());
-      std::cout << "-- Read input file: '" << input_path << "' (" << input_program.size() << "lines)" << std::endl;
+      std::cout << "-- Read input file: '" << input_path << "' (" << input_program.size() << " lines)" << std::endl;
     } catch (const std::exception& e) {
       std::cerr << "Failed to read file '" << input_path << "': " << e.what() << std::endl;
       return 1;

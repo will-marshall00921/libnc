@@ -6,6 +6,7 @@ add_library(libncapi_objs
   OBJECT
   "block.cpp"
   "code.cpp"
+  "machine_state.cpp"
   "param.cpp"
   "utility.cpp"
 )

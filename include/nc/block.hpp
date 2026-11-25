@@ -45,6 +45,9 @@ namespace nc {
       static constexpr int G21_FLAG = (1 << 2);
       static constexpr int G90_FLAG = (1 << 3);
       static constexpr int G91_FLAG = (1 << 4);
+      static constexpr int G17_FLAG = (1 << 5);
+      static constexpr int G18_FLAG = (1 << 6);
+      static constexpr int G19_FLAG = (1 << 7);
 
       // ==== Constructors/Destructors/Assigment ====
 
@@ -78,6 +81,18 @@ namespace nc {
       inline void set_g90() noexcept { set_flag(G90_FLAG); }
       inline void unset_g90() noexcept { unset_flag(G90_FLAG); }
       inline bool is_g90() const noexcept { return (is_flag(G90_FLAG)); }
+
+      inline void set_g17() noexcept { set_flag(G17_FLAG); }
+      inline void unset_g17() noexcept { unset_flag(G17_FLAG); }
+      inline bool is_g17() const noexcept { return (is_flag(G17_FLAG)); }
+
+      inline void set_g18() noexcept { set_flag(G18_FLAG); }
+      inline void unset_g18() noexcept { unset_flag(G18_FLAG); }
+      inline bool is_g18() const noexcept { return is_flag(G18_FLAG); }
+
+      inline void set_g19() noexcept { set_flag(G19_FLAG); }
+      inline void unset_g19() noexcept { unset_flag(G19_FLAG); }
+      inline bool is_g19() const noexcept { return is_flag(G19_FLAG); }
 
       // ==== Parameter Access
 
