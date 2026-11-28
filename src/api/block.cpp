@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <sstream>
+#include <iomanip>
 
 void nc::Block::set_flag(int flag) noexcept {
   m_flags |= flag;
@@ -204,7 +205,7 @@ std::string nc::Block::as_str() const noexcept {
     ss << " " << nc::Code(nc::Code::G53);
   }
   for (const nc::ParamMapEntry& param : m_params) {
-    ss << " " << param.first << param.second;
+    ss << " " << param.first << std::fixed << param.second << std::defaultfloat;
   }
   return ss.str();
 }

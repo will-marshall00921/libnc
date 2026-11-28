@@ -12,7 +12,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     )
 endif()
 
-project(libnc VERSION 0.4.0 LANGUAGES CXX)
+project(libnc VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,6 +21,7 @@ option(LIBNC_STATIC "Enable static build of the library API" OFF)
 option(LIBNC_TESTS "Enable building the libncapi tests" ON)
 option(NCMERGE "Enable building ncmerge" ON)
 option(NCTRANSLATE "Enable building nctranslate" ON)
+option(NCROTATE "Enable building ncrotate" ON)
 
 set(LIBNC_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
@@ -38,4 +39,8 @@ endif()
 
 if (${NCTRANSLATE})
   add_subdirectory("src/nctranslate" "${CMAKE_CURRENT_BINARY_DIR}/nctranslate")
+endif()
+
+if (${NCROTATE})
+  add_subdirectory("src/ncrotate" "${CMAKE_CURRENT_BINARY_DIR}/ncrotate")
 endif()
