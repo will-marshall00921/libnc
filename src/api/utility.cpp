@@ -13,7 +13,8 @@ bool is_comment_or_blank_line(const std::string& s) {
   if (first_checked_pos == std::string::npos) {
     return true;
   }
-  if (s[first_checked_pos] == ';') {
+  const char check_char = s[first_checked_pos];
+  if ((check_char == ';') || (check_char == '(')) {
     return true;
   }
   return false;

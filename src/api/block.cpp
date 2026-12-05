@@ -129,7 +129,8 @@ nc::Block nc::Block::parse(std::string s) {
   nc::ParamMap params_parsed;
 
   while (it != end) {
-    if ((*it) == ';') { break; } // NOTE: Stop parsing at comment characters
+    const char it_char = (*it);
+    if ((it_char == ';') || (it_char == '(')) { break; } // NOTE: Stop parsing at comment characters
     nc::Code code_buf = nc::Code(); // NOTE: Initializes a dummy code instance
     nc::ParamMapEntry param_buf(nc::Param(nc::Param::X), 0.0); // NOTE: Initializes a dummy param instance
     if (try_parse_code(it, end, code_buf, read_attempted)) {
@@ -205,7 +206,7 @@ std::string nc::Block::as_str() const noexcept {
     ss << " " << nc::Code(nc::Code::G53);
   }
   for (const nc::ParamMapEntry& param : m_params) {
-    ss << " " << param.first << std::fixed << param.second << std::defaultfloat;
+    ss << " " << param.first << std::fixed << param.second;
   }
   return ss.str();
 }
