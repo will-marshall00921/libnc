@@ -60,6 +60,7 @@ namespace nc {
       UnitsMode m_units_mode;
       PositionMode m_position_mode;
       ArcMode m_arc_mode;
+      double m_estimated_spindle_time;
 
       bool m_warn_mode;
 
@@ -266,6 +267,18 @@ namespace nc {
        * Enable std::cerr warnings when parsing
        */
       inline void enable_warnings() noexcept { m_warn_mode = false; }
+
+      /**
+       * Get the estimated elapsed time of continuous active spindle in seconds
+       * @returns The estimated elapsed time in integer seconds
+       * @exception Throws std::overflow_error if the resulting integer seconds is too large to represent as an integer type.
+       */
+      int estimated_spindle_time() const;
+
+      /**
+       * Reset the internal spindle time counter to zero
+       */
+      void reset_spindle_time() noexcept { m_estimated_spindle_time = 0.0; }
 
       /**
        * RAIC utility to temporarily block std::cerr output from a nc::MachineState
