@@ -33,19 +33,19 @@ namespace nc {
        * The parameter type
        */
       enum Type {
-        X = 'X', /// A x-position parameter
-        Y = 'Y', /// A y-position parameter
-        Z = 'Z', /// A z-position parameter
-        I = 'I', /// A x-offset parameter
-        J = 'J', /// A y-offset parameter
-        K = 'K', /// A z-offset parameter
-        L = 'L', /// Loop cycle count/G10 flag parameter
-        N = 'N', /// Line number parameter
-        R = 'R', /// Arc radius parameter
-        P = 'P', /// General use parameter
-        T = 'T', /// Tool selection parameter
-        F = 'F', /// Feed rate parameter, modal
-        S = 'S', /// Spindle speed/laser power parameter, modal
+        X = 'X', ///< A x-position parameter
+        Y = 'Y', ///< A y-position parameter
+        Z = 'Z', ///< A z-position parameter
+        I = 'I', ///< A x-offset parameter
+        J = 'J', ///< A y-offset parameter
+        K = 'K', ///< A z-offset parameter
+        L = 'L', ///< Loop cycle count/G10 flag parameter
+        N = 'N', ///< Line number parameter
+        R = 'R', ///< Arc radius parameter
+        P = 'P', ///< General use parameter
+        T = 'T', ///< Tool selection parameter
+        F = 'F', ///< Feed rate parameter, modal
+        S = 'S', ///< Spindle speed/laser power parameter, modal
       };
 
     private: 

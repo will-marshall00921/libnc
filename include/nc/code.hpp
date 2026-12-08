@@ -32,54 +32,54 @@ namespace nc {
        * The type of code
        */
       enum Type {
-        NullCode = 0, /// An empty code type, not physically represented by G-Code.
-        G0, /// Rapid position
-        G1, /// Linear motion
-        G2, /// Clockwise arc motion
-        G3, /// Counter-clockwise arc motion
-        G4, /// Pause execution
-        G10, /// Sets the offset for a saved work origin
-        G17, /// Sets the arc plane to the X-Y plane
-        G18, /// Sets the arc plane to the X-Z plane
-        G19, /// Sets the arc plane to the Y-Z plane
-        G20, /// Sets the system units to inches
-        G21, /// Sets the system units to millimeters
-        G28, /// Move to safe position
-        G28P1, /// Set the safe position
-        G30, /// Go to a saved position
-        G30P1, /// Set a saved position
-        G38P2, /// Probe towards the work surface with an error on failure
-        G38P3, /// Probe towards the work surface with no error on failure
-        G38P4, /// Probe away from the work surface with an error on failure
-        G38P5, /// Probe away from the work surface with no error on failure
-        G40, /// Disable cutter compensation
-        G43P1, /// Sets a dynamic tool offset
-        G49, /// Clears the tool length offset
-        G53, /// Indicates positions use absolute machine coordinates
-        G54, /// Activates the G54 origin
-        G55, /// Activates the G55 origin
-        G56, /// Activates the G56 origin
-        G57, /// Activates the G57 origin
-        G58, /// Activates the G58 origin
-        G59, /// Activates the G59 origin
-        G61, /// Sets path mode to exact path mode
-        G80, /// Canned cycle cancel
-        G90, /// Indicates positions are relative to the origin
-        G91, /// Indicates positions are relative to the current position
-        G91P1, /// Sets arcs to incremental mode
-        G92, /// Defines the current position coordinates
-        G92P1, /// Reset work offsets
-        G93, /// Indicates motion mode is reverse time motion
-        G94, /// Indicates motion mode is speed
-        M0, /// Pause
-        M1, /// Pause if the stop switch is on
-        M2, /// End of program
-        M3, /// Start the spindle clockwise/enable the laser in constant power mode
-        M4, /// Start the spindle counter-clockwise/enable the laser in dynamic power mode
-        M5, /// Disable the spindle/laser
-        M8, /// Enable coolant
-        M9, /// Disable coolant
-        M30, /// End of program
+        NullCode = 0, ///< An empty code type, not physically represented by G-Code.
+        G0, ///< Rapid position
+        G1, ///< Linear motion
+        G2, ///< Clockwise arc motion
+        G3, ///< Counter-clockwise arc motion
+        G4, ///< Pause execution
+        G10, ///< Sets the offset for a saved work origin
+        G17, ///< Sets the arc plane to the X-Y plane
+        G18, ///< Sets the arc plane to the X-Z plane
+        G19, ///< Sets the arc plane to the Y-Z plane
+        G20, ///< Sets the system units to inches
+        G21, ///< Sets the system units to millimeters
+        G28, ///< Move to safe position
+        G28P1, ///< Set the safe position
+        G30, ///< Go to a saved position
+        G30P1, ///< Set a saved position
+        G38P2, ///< Probe towards the work surface with an error on failure
+        G38P3, ///< Probe towards the work surface with no error on failure
+        G38P4, ///< Probe away from the work surface with an error on failure
+        G38P5, ///< Probe away from the work surface with no error on failure
+        G40, ///< Disable cutter compensation
+        G43P1, ///< Sets a dynamic tool offset
+        G49, ///< Clears the tool length offset
+        G53, ///< Indicates positions use absolute machine coordinates
+        G54, ///< Activates the G54 origin
+        G55, ///< Activates the G55 origin
+        G56, ///< Activates the G56 origin
+        G57, ///< Activates the G57 origin
+        G58, ///< Activates the G58 origin
+        G59, ///< Activates the G59 origin
+        G61, ///< Sets path mode to exact path mode
+        G80, ///< Canned cycle cancel
+        G90, ///< Indicates positions are relative to the origin
+        G91, ///< Indicates positions are relative to the current position
+        G91P1, ///< Sets arcs to incremental mode
+        G92, ///< Defines the current position coordinates
+        G92P1, ///< Reset work offsets
+        G93, ///< Indicates motion mode is reverse time motion
+        G94, ///< Indicates motion mode is speed
+        M0, ///< Pause
+        M1, ///< Pause if the stop switch is on
+        M2, ///< End of program
+        M3, ///< Start the spindle clockwise/enable the laser in constant power mode
+        M4, ///< Start the spindle counter-clockwise/enable the laser in dynamic power mode
+        M5, ///< Disable the spindle/laser
+        M8, ///< Enable coolant
+        M9, ///< Disable coolant
+        M30, ///< End of program
       };
 
     private:

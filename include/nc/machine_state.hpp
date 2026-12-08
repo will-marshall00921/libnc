@@ -31,25 +31,25 @@ namespace nc {
        * The mode for system units
        */
       enum UnitsMode {
-        Millimeters = 0, /// Millimeters units, represented by G21
-        Inches, /// Inches units, represented by G20
+        Millimeters = 0, ///< Millimeters units, represented by G21
+        Inches, ///< Inches units, represented by G20
       };
 
       /**
        * The mode for coordinate positions
        */
       enum PositionMode {
-        Absolute = 0, /// Absolute position relative to work origin, represented by G90
-        Relative, /// Relative to current position, represented by G91
+        Absolute = 0, ///< Absolute position relative to work origin, represented by G90
+        Relative, ///< Relative to current position, represented by G91
       };
 
       /**
        * The mode for arcs
        */
       enum ArcMode {
-        XY = 0, /// Arcs lie in the X-Y plane, represented by G17
-        XZ, /// Arcs lie in the X-Z plane, represented by G18
-        YZ, /// Arcs lie in the Y-Z plane, represented by G19
+        XY = 0, ///< Arcs lie in the X-Y plane, represented by G17
+        XZ, ///< Arcs lie in the X-Z plane, represented by G18
+        YZ, ///< Arcs lie in the Y-Z plane, represented by G19
       };
 
     private:
