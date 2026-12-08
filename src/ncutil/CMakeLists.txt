@@ -7,6 +7,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 qt_add_executable(ncutil
   main.cpp
   mainwindow.cpp
+  mainwindow.ui
   filemanager.cpp
 )
 qt_wrap_cpp(ncutil
@@ -16,4 +17,6 @@ qt_wrap_cpp(ncutil
   filemanager.hpp
   filemanager.cpp
 )
+target_include_directories(ncutil PRIVATE ${LIBNC_INCLUDE})
+target_link_libraries(ncutil PRIVATE Qt6::Core Qt6::Widgets libncapi)
 qt_wrap_ui(ncutil mainwindow.ui OPTIONS "--no-autoconnection")

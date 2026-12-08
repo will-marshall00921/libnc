@@ -8,6 +8,7 @@
 #include <QtCore/QObject>
 #include <QtCore/QMap>
 #include <QtCore/QThread>
+#include <QtWidgets/QMainWindow>
 
 #include <nc/utility.hpp>
 

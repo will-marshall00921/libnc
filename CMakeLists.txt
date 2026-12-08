@@ -23,6 +23,7 @@ option(NCMERGE "Enable building ncmerge" ON)
 option(NCTRANSLATE "Enable building nctranslate" ON)
 option(NCROTATE "Enable building ncrotate" ON)
 option(NCBREAK "Enable building ncbreak" ON)
+option(NCUTIL "Enable building the ncutil GUI" ON)
 option(LIBNC_DOCS "Enable the libnc Doxygen documentation build" ON)
 
 set(LIBNC_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -49,6 +50,10 @@ endif()
 
 if (${NCBREAK})
   add_subdirectory("src/ncbreak" "${CMAKE_CURRENT_BINARY_DIR}/ncbreak")
+endif()
+
+if (${NCUTIL})
+  add_subdirectory("src/ncutil" "${CMAKE_CURRENT_BINARY_DIR}/ncutil")
 endif()
 
 if(${LIBNC_DOCS})

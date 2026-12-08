@@ -8,10 +8,11 @@
 #include <QtWidgets/QApplication>
 #include <QtCore/QMetaObject>
 #include <QtWidgets/QFileDialog>
+#include <QtCore/QStandardPaths>
 
 MainWindow::MainWindow() : QMainWindow(nullptr)
                          , ui { new Ui::MainWindow }
-                         , m_file_manager { new FileManager }
+                         , m_file_manager { new FileManager(this) }
                          , m_settings("WMAudio", "ncutil", this)
                          {
   this->initializeSettings();
@@ -36,8 +37,7 @@ void MainWindow::onActionOpen() {
     this,
     "Open File",
     m_settings.value("RecentOpenDirectory").toString(),
-    "GCode (*.nc *.gcode);;All Files (*)",
-    "GCode (*.nc *.gcode)"
+    QString("GCode (*.nc *.gcode);;All Files (*)")
   );
   if (target_path.isEmpty()) { return; }
   QMetaObject::invokeMethod(

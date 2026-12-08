@@ -14,7 +14,7 @@ FileManager::FileManager(QMainWindow* parent_window) : QObject(nullptr)
                                                      , m_parent_window { parent_window }
                                                      {
   moveToThread(m_thread);
-  m_thread->exec();
+  m_thread->start();
 }
 
 FileManager::~FileManager() noexcept {
