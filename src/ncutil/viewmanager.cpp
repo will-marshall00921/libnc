@@ -195,9 +195,10 @@ ViewManager::ViewManager() : QObject(nullptr)
                            , m_moves()
                            , m_rapid_color(180, 90, 40)
                            , m_cut_color(30, 120, 120) 
-                           , m_thread { new QThread } {
-  moveToThread(m_thread);
-  m_thread->start();
+                           , m_thread { nullptr } {
+  // NOTE: Disabling the multithreaded drawing, its just broken...
+  // moveToThread(m_thread);
+  // m_thread->start();
 }
 
 ViewManager::ViewManager(QGraphicsView* view) : ViewManager() {
@@ -326,6 +327,7 @@ void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program&
     b.adjust(-pad_x, -pad_y, pad_x, pad_y);
     m_bounds = b;
   }
+  fitView();
   sync_scene_items();
 }
 
