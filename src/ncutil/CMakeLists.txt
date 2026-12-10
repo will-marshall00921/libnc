@@ -9,6 +9,7 @@ qt_add_executable(ncutil
   mainwindow.cpp
   mainwindow.ui
   filemanager.cpp
+  viewmanager.cpp
 )
 qt_wrap_cpp(ncutil
   main.cpp
@@ -16,7 +17,9 @@ qt_wrap_cpp(ncutil
   mainwindow.cpp
   filemanager.hpp
   filemanager.cpp
+  viewmanager.hpp
+  viewmanager.cpp
 )
 target_include_directories(ncutil PRIVATE ${LIBNC_INCLUDE})
-target_link_libraries(ncutil PRIVATE Qt6::Core Qt6::Widgets libncapi)
+target_link_libraries(ncutil PRIVATE Qt6::Core Qt6::Widgets Qt6::Gui libncapi)
 qt_wrap_ui(ncutil mainwindow.ui OPTIONS "--no-autoconnection")

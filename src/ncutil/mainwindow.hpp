@@ -6,6 +6,7 @@
 #define MAINWINDOW_HPP
 
 #include "filemanager.hpp"
+#include "viewmanager.hpp"
 
 #include <QtWidgets/QMainWindow>
 #include <QtCore/QSettings>
@@ -19,6 +20,7 @@ class MainWindow : public QMainWindow {
 
   Ui::MainWindow* ui;
   FileManager* m_file_manager;
+  ViewManager* m_view_manager;
   QSettings m_settings;
 
   public:
@@ -32,11 +34,18 @@ class MainWindow : public QMainWindow {
     void onActionSave();
     void onActionSaveAs();
     void onActionInspector(bool checked);
+    void onManualInspectorClosed(bool visible);
+
+    void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);
 
   private:
     void connectActions();
     void connectStatusBar();
+    void connectFileManager();
+    void connectFileManagerToViewManager();
+
     void initializeSettings();
+
 };
 
 #endif // MAINWINDOW_HPP

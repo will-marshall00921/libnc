@@ -9,16 +9,22 @@
 #include <QtCore/QMetaObject>
 #include <QtWidgets/QFileDialog>
 #include <QtCore/QStandardPaths>
+#include <QtCore/QFileInfo>
+#include <QtCore/QSignalBlocker>
 
 MainWindow::MainWindow() : QMainWindow(nullptr)
                          , ui { new Ui::MainWindow }
                          , m_file_manager { new FileManager(this) }
+                         , m_view_manager { new ViewManager }
                          , m_settings("WMAudio", "ncutil", this)
                          {
   this->initializeSettings();
   ui->setupUi(this);
+  m_view_manager->assignView(ui->graphicsView);
   this->connectActions();
   this->connectStatusBar();
+  this->connectFileManager();
+  this->connectFileManagerToViewManager();
 }
 
 MainWindow::~MainWindow() noexcept {
@@ -46,6 +52,8 @@ void MainWindow::onActionOpen() {
     Qt::QueuedConnection,
     target_path
   );
+  QFileInfo file_info(target_path);
+  m_settings.setValue("RecentOpenDirectory", file_info.absolutePath());
 }
 
 void MainWindow::onActionSave() {}
@@ -53,7 +61,18 @@ void MainWindow::onActionSave() {}
 void MainWindow::onActionSaveAs() {}
 
 void MainWindow::onActionInspector(bool checked) {
+  QSignalBlocker visibility_state_blocker(*ui->inspectorDockWidget);
   ui->inspectorDockWidget->setVisible(checked);
+}
+
+void MainWindow::onManualInspectorClosed(bool visible) {
+  if (visible) { return; }
+  QSignalBlocker check_state_blocker(ui->actionInspector);
+  ui->actionInspector->setChecked(false);
+}
+
+void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString, nc::Program) {
+  ui->fileListWidget->addItem(friendly_name);
 }
 
 void MainWindow::connectActions() {
@@ -89,11 +108,19 @@ void MainWindow::connectActions() {
   CHECKABLE_ACTIONS
 
   #undef X
+
+  connect(
+    ui->inspectorDockWidget,
+    &QDockWidget::visibilityChanged,
+    this,
+    &onManualInspectorClosed
+  );
 }
 
 void MainWindow::connectStatusBar() {
   #define STATUS_EMITTING_OBJECTS   \
-    X(FileManager, m_file_manager)
+    X(FileManager, m_file_manager)  \
+    X(ViewManager, m_view_manager)
 
   #define X(object_name, instance_pointer)  \
     connect(                                \
@@ -106,6 +133,28 @@ void MainWindow::connectStatusBar() {
   STATUS_EMITTING_OBJECTS
   
   #undef X
+}
+
+void MainWindow::connectFileManager() {
+  connect(
+    m_file_manager,
+    FileManager::fileLoaded,
+    this,
+    &onFileManagerFileLoaded
+  );
+}
+
+void MainWindow::connectFileManagerToViewManager() {
+  connect(
+    m_file_manager,
+    &FileManager::fileLoaded,
+    m_view_manager,
+    [this](QString friendly_name, QString fpath, const nc::Program& program) {
+      m_view_manager->clearProgram();
+      m_view_manager->loadProgram(friendly_name, fpath, program);
+    },
+    Qt::QueuedConnection
+  );
 }
 
 void MainWindow::initializeSettings() {
