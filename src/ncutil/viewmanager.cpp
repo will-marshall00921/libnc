@@ -78,17 +78,10 @@ void ViewManager::append_arc(
     );
     return;
   }
-  const double start_angle = std::atan2(-j_off, -i_off);
+  const double start_angle = std::atan2(y0 - cy, x0 - cx);
   double end_angle = std::atan2(y1 - cy, x1 - cx);
   double sweep = (end_angle - start_angle);
-  if (code == nc::Code::G2) {
-    if (sweep >= 0.0) {
-      sweep -= ::TAU;
-    }
-    if ((std::hypot(x1 - x0, y1 - y0) < 1e-9) && (std::abs(sweep) < 1e-9)) {
-      sweep = -::TAU;
-    }
-  } else {
+  if (code == nc::Code::G3) {
     if (sweep <= 0.0) {
       sweep += ::TAU;
     }
