@@ -96,23 +96,17 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
   static auto op_g0 = [this](const nc::Block& b) {
     const nc::ParamMap& block_params = b.params();
     auto param_it = block_params.find(nc::Param::X);
-    if ((param_it == block_params.end()) && (m_position_mode == Absolute)) {
-      m_position[0] = 0.;
-    } else if (param_it != block_params.end()) {
+    if (param_it != block_params.end()) {
       if (m_position_mode == Absolute) { m_position[0] = param_it->second; }
       else if (m_position_mode == Relative) { m_position[0] += param_it->second; }
     }
     param_it = block_params.find(nc::Param::Y);
-    if ((param_it == block_params.end()) && (m_position_mode == Absolute)) {
-      m_position[1] = 0.;
-    } else if (param_it != block_params.end()) {
+    if (param_it != block_params.end()) {
       if (m_position_mode == Absolute) { m_position[1] = param_it->second; }
       else if (m_position_mode == Relative) { m_position[1] += param_it->second; }
     }
     param_it = block_params.find(nc::Param::Z);
-    if ((param_it == block_params.end()) && (m_position_mode == Absolute)) {
-      m_position[2] = 0.;
-    } else if (param_it != block_params.end()) {
+    if (param_it != block_params.end()) {
       if (m_position_mode == Absolute) { m_position[2] = param_it->second; }
       else if (m_position_mode == Relative) { m_position[2] += param_it->second; }
     }
