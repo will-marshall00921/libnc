@@ -4,6 +4,7 @@
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
+qt_add_resources(RESOURCE_SOURCES ncutil_icons.qrc)
 qt_add_executable(ncutil
   main.cpp
   mainwindow.cpp
@@ -11,6 +12,7 @@ qt_add_executable(ncutil
   filemanager.cpp
   viewmanager.cpp
   viewmanager.drawnprogram.cpp
+  ${RESOURCE_SOURCES}
 )
 qt_wrap_cpp(ncutil
   main.cpp
@@ -22,6 +24,6 @@ qt_wrap_cpp(ncutil
   viewmanager.cpp
   viewmanager.drawnprogram.cpp
 )
+qt_wrap_ui(ncutil mainwindow.ui OPTIONS "--no-autoconnection")
 target_include_directories(ncutil PRIVATE ${LIBNC_INCLUDE})
 target_link_libraries(ncutil PRIVATE Qt6::Core Qt6::Widgets Qt6::Gui libncapi)
-qt_wrap_ui(ncutil mainwindow.ui OPTIONS "--no-autoconnection")
