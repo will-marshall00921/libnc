@@ -10,6 +10,7 @@ qt_add_executable(ncutil
   mainwindow.ui
   filemanager.cpp
   viewmanager.cpp
+  viewmanager.drawnprogram.cpp
 )
 qt_wrap_cpp(ncutil
   main.cpp
@@ -19,6 +20,7 @@ qt_wrap_cpp(ncutil
   filemanager.cpp
   viewmanager.hpp
   viewmanager.cpp
+  viewmanager.drawnprogram.cpp
 )
 target_include_directories(ncutil PRIVATE ${LIBNC_INCLUDE})
 target_link_libraries(ncutil PRIVATE Qt6::Core Qt6::Widgets Qt6::Gui libncapi)

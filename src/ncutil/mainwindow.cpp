@@ -150,7 +150,10 @@ void MainWindow::connectFileManagerToViewManager() {
     &FileManager::fileLoaded,
     m_view_manager,
     [this](QString friendly_name, QString fpath, const nc::Program& program) {
-      m_view_manager->clearProgram();
+      // NOTE: Removing this to temporarily allow more than one program to display
+      // 
+      // m_view_manager->clearProgram();
+      
       m_view_manager->loadProgram(friendly_name, fpath, program);
     },
     Qt::QueuedConnection

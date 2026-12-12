@@ -20,6 +20,9 @@
       <property name="dragMode">
        <enum>QGraphicsView::DragMode::ScrollHandDrag</enum>
       </property>
+      <property name="transformationAnchor">
+       <enum>QGraphicsView::ViewportAnchor::AnchorUnderMouse</enum>
+      </property>
      </widget>
     </item>
    </layout>
