@@ -14,7 +14,6 @@
 
 class FileManager : public QObject {
   Q_OBJECT
-  QMap<QString, QString> m_files;
   QThread* m_thread;
   QMainWindow* m_parent_window;
 

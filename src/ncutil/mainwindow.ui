@@ -45,11 +45,12 @@
      <string>File</string>
     </property>
     <addaction name="actionOpen"/>
+    <addaction name="actionCloseFiles"/>
     <addaction name="separator"/>
     <addaction name="actionSave"/>
     <addaction name="actionSaveAs"/>
     <addaction name="separator"/>
-    <addaction name="actionClose"/>
+    <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menuView">
     <property name="title">
@@ -182,12 +183,12 @@
     <string extracomment="Ctrl+Shift+S">Ctrl+Shift+S</string>
    </property>
   </action>
-  <action name="actionClose">
+  <action name="actionExit">
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::ApplicationExit"/>
    </property>
    <property name="text">
-    <string>Close</string>
+    <string>Exit</string>
    </property>
    <property name="shortcut">
     <string extracomment="Ctrl+F4">Ctrl+F4</string>
@@ -241,6 +242,14 @@
    </property>
    <property name="shortcut">
     <string extracomment="F6">F6</string>
+   </property>
+  </action>
+  <action name="actionCloseFiles">
+   <property name="text">
+    <string>Close File(s)</string>
+   </property>
+   <property name="shortcut">
+    <string extracomment="Del">Del</string>
    </property>
   </action>
  </widget>

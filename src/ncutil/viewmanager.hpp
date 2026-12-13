@@ -95,6 +95,8 @@ class ViewManager : public QObject {
 
     void clearProgram(const QString& friendly_name);
 
+    void closeProgram(const QString& friendly_name);
+
     void fitView();
 
     virtual bool eventFilter(QObject* watched, QEvent* event) override;

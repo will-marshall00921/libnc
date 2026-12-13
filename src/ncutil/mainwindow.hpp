@@ -35,8 +35,9 @@ class MainWindow : public QMainWindow {
     ~MainWindow() noexcept;
 
   private slots:
-    void onActionClose();
+    void onActionExit();
     void onActionOpen();
+    void onActionCloseFiles();
     void onActionSave();
     void onActionSaveAs();
     void onActionInspector(bool checked);
@@ -48,7 +49,10 @@ class MainWindow : public QMainWindow {
     void onFileManagerFileLoaded(QString friendly_name, QString, const nc::Program&);
     
     void createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog);
+    void removeInfoPanel(const QString& friendly_name);
     void resetShownPanels();
+
+    void closeFile(const QString& friendly_name);
 
   private:
     void connectActions();

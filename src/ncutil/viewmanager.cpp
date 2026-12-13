@@ -178,6 +178,14 @@ void ViewManager::clearProgram(const QString& friendly_name) {
   prog.sync_scene_items(m_view);
 }
 
+void ViewManager::closeProgram(const QString& friendly_name) {
+  auto prog_it = m_drawn_programs.find(friendly_name);
+  if (prog_it == m_drawn_programs.end()) { return; }
+  DrawnProgram& prog = (*prog_it);
+  prog.detach_scene_items(m_view);
+  m_drawn_programs.erase(prog_it);
+}
+
 void ViewManager::fitView() {
   QRectF total_bounds = QRectF(-10.0, -10.0, 20.0, 20.0);
   for (auto [name, prog] : m_drawn_programs.asKeyValueRange()) {

@@ -56,12 +56,11 @@ MainWindow::~MainWindow() noexcept {
   }
 }
 
-void MainWindow::onActionClose() {
+void MainWindow::onActionExit() {
   QApplication::exit();
 }
 
 void MainWindow::onActionOpen() {
-  // TODO: Continue from here, needs to get filepath to open and then queue the open slot in FileManager
   QString target_path = QFileDialog::getOpenFileName(
     this,
     "Open File",
@@ -77,6 +76,14 @@ void MainWindow::onActionOpen() {
   );
   QFileInfo file_info(target_path);
   m_settings.setValue("RecentOpenDirectory", file_info.absolutePath());
+}
+
+void MainWindow::onActionCloseFiles() {
+  auto selections = ui->fileListWidget->selectedItems();
+  for (auto selection : selections) {
+    const QString selection_text = selection->text();
+    closeFile(selection_text);
+  }
 }
 
 void MainWindow::onActionSave() {}
@@ -107,8 +114,16 @@ void MainWindow::onManualInspectorClosed(bool visible) {
 }
 
 void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, const nc::Program& prog) {
-  ui->fileListWidget->addItem(friendly_name);
-  createInfoPanel(friendly_name, fpath, prog);
+  QString final_friendly_name = friendly_name;
+  int copy_count = 0;
+  while (m_info_panels.contains(final_friendly_name)) { 
+    final_friendly_name = (
+      friendly_name 
+      + QString("_").append(QString::number(++copy_count))
+    ); 
+  }
+  ui->fileListWidget->addItem(final_friendly_name);
+  createInfoPanel(final_friendly_name, fpath, prog);
 }
 
 void MainWindow::createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog) {
@@ -119,6 +134,16 @@ void MainWindow::createInfoPanel(QString friendly_name, QString fpath, const nc:
   m_info_panels.insert(friendly_name, info_panel);
 }
 
+void MainWindow::removeInfoPanel(const QString& friendly_name) {
+  QVBoxLayout* vboxlayout = static_cast<QVBoxLayout*>(ui->inspectorContentsWidget->layout());
+  InfoPanel* info_panel = m_info_panels.take(friendly_name);
+  if ((info_panel == static_cast<InfoPanel*>(0)) || (info_panel == nullptr)) {
+    return;
+  }
+  vboxlayout->removeWidget(info_panel);
+  delete info_panel;
+}
+
 void MainWindow::resetShownPanels() {
   QVBoxLayout* vboxlayout = static_cast<QVBoxLayout*>(ui->inspectorContentsWidget->layout());
   for (auto [key, value] : m_info_panels.asKeyValueRange()) {
@@ -127,10 +152,23 @@ void MainWindow::resetShownPanels() {
   }
 }
 
+void MainWindow::closeFile(const QString& friendly_name) {
+  QList<QListWidgetItem*> found_items = ui->fileListWidget->findItems(friendly_name, Qt::MatchExactly);
+  if (!found_items.isEmpty()) { 
+    QListWidgetItem* found_item = found_items.front();
+    int item_index = ui->fileListWidget->indexFromItem(found_item).row();
+    found_item = ui->fileListWidget->takeItem(item_index);
+    delete found_item;
+  }
+  m_view_manager->closeProgram(friendly_name);
+  removeInfoPanel(friendly_name);
+}
+
 void MainWindow::connectActions() {
   #define ACTIONS \
-    X(Close)      \
+    X(Exit)       \
     X(Open)       \
+    X(CloseFiles) \
     X(Save)       \
     X(SaveAs)     \
     X(ZoomIn)     \
