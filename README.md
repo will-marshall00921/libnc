@@ -40,6 +40,7 @@ Combines GCode files into a single program, stripping any program end codes and 
 ### Usage
 ```
 $ ncmerge -i [input_file_1 input_file_2 ... input_file_N] -o [output_file]
+$ ncmerge -i [input_file_1] -r [repeat_count_1] [input_file_2] -r [repeat_count_2] [...] -o [output_file]
 ```
 
 ### Arguments
@@ -47,7 +48,8 @@ $ ncmerge -i [input_file_1 input_file_2 ... input_file_N] -o [output_file]
 Filepaths to GCode programs to merge. Files will be merged in the order they appear here.
 #### REQUIRED: -o, --output-path
 Filepath to save the merged program to.
-
+#### -r, --repeated
+Repeats the last file a given number of times.
 #### -h, --help
 Displays a help message.
 

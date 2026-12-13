@@ -21,6 +21,8 @@ struct Args {
   Args(int argc, char** argv) {
     bool parsing_inputs = false;
     bool parsing_output = false;
+    bool parsing_repeat = false;
+    int repeat_count = 1;
     for (int arg_num = 1 ; arg_num < argc ; ++arg_num) {
       if (
         (std::string("-h").compare(argv[arg_num]) == 0) 
@@ -34,11 +36,27 @@ struct Args {
         parsing_inputs = true;
         parsing_output = false;
       } else if (
+        (std::string("-r").compare(argv[arg_num]) == 0)
+          || (std::string("--repeated").compare(argv[arg_num]) == 0)
+      ) {
+        parsing_repeat = true;
+      } else if (
         (std::string("-o").compare(argv[arg_num]) == 0)
           || (std::string("--output-path").compare(argv[arg_num]) == 0)
       ) {
         parsing_output = true;
         parsing_inputs = false;
+      } else if (parsing_repeat) {
+        try {
+          repeat_count = std::stoi(argv[arg_num]);
+        } catch (...) { throw PRINT_HELP; }
+        if (!input_paths.empty()) {
+          const std::string last_input_path = input_paths.back();
+          while ((--repeat_count) > 0) {
+            input_paths.push_back(last_input_path);
+          }
+        }
+        parsing_repeat = false;
       } else if (parsing_inputs) {
         input_paths.push_back(std::string(argv[arg_num]));
       } else if (parsing_output) {
@@ -68,12 +86,16 @@ int main(int argc, char** argv) {
               << "\tCombines GCode files into a single program, stripping\n"
               << "\tany program end codes and inserting only one at the end.\n\n"
               << "Usage:\n"
-              << "\tncmerge -i [input_path_1] [input_path_2] [...] -o [output_path]\n\n"
+              << "\tncmerge -i [input_path_1] [input_path_2] [...] -o [output_path]\n"
+              << "\n"
+              << "\tncmerge -i [input_path_1] -r [repeat_count_1] [input_path_2] -r [repeat_count_2] [...] -o [output_path]\n\n"
               << "Arguments:\n"
               << "\t-i, --input-path\t[REQUIRED]\n"
               << "\t\tFlag to signal input paths are to follow.\n"
               << "\t-o, --output-path\t[REQUIRED]\n"
               << "\t\tFlag to signal output path is to follow.\n"
+              << "\t-r, --repeated\n"
+              << "\t\tRepeats the last file a given number of times.\n"
               << "\t-h, --help\n"
               << "\t\tPrints this message.\n" << std::endl;
     return 0;
