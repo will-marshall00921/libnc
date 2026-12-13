@@ -7,9 +7,13 @@
 
 #include "filemanager.hpp"
 #include "viewmanager.hpp"
+#include "infopanel.hpp"
 
 #include <QtWidgets/QMainWindow>
 #include <QtCore/QSettings>
+#include <QtCore/QMap>
+
+#include <cstddef>
 
 namespace Ui {
   class MainWindow;
@@ -22,6 +26,8 @@ class MainWindow : public QMainWindow {
   FileManager* m_file_manager;
   ViewManager* m_view_manager;
   QSettings m_settings;
+  QMap<QString, InfoPanel*> m_info_panels;
+  std::size_t m_panels_shown;
 
   public:
     MainWindow();
@@ -34,9 +40,15 @@ class MainWindow : public QMainWindow {
     void onActionSave();
     void onActionSaveAs();
     void onActionInspector(bool checked);
+    void onActionZoomIn();
+    void onActionZoomOut();
+    void onActionZoomFit();
     void onManualInspectorClosed(bool visible);
 
-    void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);
+    void onFileManagerFileLoaded(QString friendly_name, QString, const nc::Program&);
+    
+    void createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog);
+    void resetShownPanels();
 
   private:
     void connectActions();

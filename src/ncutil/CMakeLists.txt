@@ -12,6 +12,9 @@ qt_add_executable(ncutil
   filemanager.cpp
   viewmanager.cpp
   viewmanager.drawnprogram.cpp
+  infopanel.cpp
+  inspectorvalue.cpp
+  inspectorvalue.ui
   ${RESOURCE_SOURCES}
 )
 qt_wrap_cpp(ncutil
@@ -23,7 +26,14 @@ qt_wrap_cpp(ncutil
   viewmanager.hpp
   viewmanager.cpp
   viewmanager.drawnprogram.cpp
+  infopanel.hpp
+  infopanel.cpp
+  inspectorvalue.hpp
+  inspectorvalue.cpp
 )
 qt_wrap_ui(ncutil mainwindow.ui OPTIONS "--no-autoconnection")
+qt_wrap_ui(ncutil
+  inspectorvalue.ui
+)
 target_include_directories(ncutil PRIVATE ${LIBNC_INCLUDE})
 target_link_libraries(ncutil PRIVATE Qt6::Core Qt6::Widgets Qt6::Gui libncapi)

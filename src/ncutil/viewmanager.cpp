@@ -189,8 +189,6 @@ void ViewManager::fitView() {
 }
 
 bool ViewManager::eventFilter(QObject* watched, QEvent* event) {
-  static const double min_scale = 0.05;
-  static const double max_scale = 200.0;
   if (
     (m_view != nullptr)
     && (watched == m_view->viewport())
@@ -199,20 +197,37 @@ bool ViewManager::eventFilter(QObject* watched, QEvent* event) {
     auto* wheel = static_cast<QWheelEvent*>(event);
     const int delta_y = wheel->angleDelta().y();
     if (delta_y != 0) {
+      // MAGIC: arbitrary 1.15
       const double step = 1.15; // NOTE: Arbitrary step here...
       double factor = (delta_y > 0) ? (step) : (1.0 / step);
-      const double current_scale = m_view->transform().m11();
-      const double next_scale = (current_scale * factor);
-      if (next_scale < min_scale) {
-        factor = (min_scale / current_scale);
-      } else if (next_scale > max_scale) {
-        factor = (max_scale / current_scale);
-      }
-      if (std::abs(factor - 1.0) > 1e-9) {
-        m_view->scale(factor, factor);
-      }
+      changeZoom(factor);
       return true;
     }
   }
   return QObject::eventFilter(watched, event);
+}
+
+void ViewManager::changeZoom(double factor) {
+  static constexpr double min_scale = 0.05;
+  static constexpr double max_scale = 200.0;
+  const double current_scale = m_view->transform().m11();
+  const double next_scale = (current_scale * factor);
+  if (next_scale < min_scale) {
+    factor = (min_scale / current_scale);
+  } else if (next_scale > max_scale) {
+    factor = (max_scale / current_scale);
+  }
+  if (std::abs(factor - 1.0) > 1e-9) {
+    m_view->scale(factor, factor);
+  }
+}
+
+void ViewManager::zoomInStep() {
+  // MAGIC: arbitrary, 1.15
+  changeZoom(1.15);
+}
+
+void ViewManager::zoomOutStep() {
+  // MAGIC: 1/1.15
+  changeZoom(0.8695652173913044);
 }

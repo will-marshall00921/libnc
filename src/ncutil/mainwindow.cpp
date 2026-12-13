@@ -11,6 +11,8 @@
 #include <QtCore/QStandardPaths>
 #include <QtCore/QFileInfo>
 #include <QtCore/QSignalBlocker>
+#include <QtWidgets/QScrollArea>
+#include <QtWidgets/QListWidget>
 
 MainWindow::MainWindow() : QMainWindow(nullptr)
                          , ui { new Ui::MainWindow }
@@ -25,6 +27,27 @@ MainWindow::MainWindow() : QMainWindow(nullptr)
   this->connectStatusBar();
   this->connectFileManager();
   this->connectFileManagerToViewManager();
+  connect(
+    ui->fileListWidget,
+    &QListWidget::itemSelectionChanged,
+    this,
+    [&]() {
+      QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+      if (selections.isEmpty()) { 
+        resetShownPanels();
+        return; 
+      }
+      if (m_panels_shown > 0) { resetShownPanels(); }
+      QVBoxLayout* inspector_layout = static_cast<QVBoxLayout*>(ui->inspectorScrollAreaContentsWidget->layout());
+      for (QListWidgetItem* selection : selections) {
+        auto it = m_info_panels.find(selection->text());
+        if (it != m_info_panels.end()) {
+          inspector_layout->insertWidget(1, *it);
+          (*it)->show();
+        }
+      }
+    }
+  );
 }
 
 MainWindow::~MainWindow() noexcept {
@@ -65,14 +88,43 @@ void MainWindow::onActionInspector(bool checked) {
   ui->inspectorDockWidget->setVisible(checked);
 }
 
+void MainWindow::onActionZoomIn() {
+  m_view_manager->zoomInStep();
+}
+
+void MainWindow::onActionZoomOut() {
+  m_view_manager->zoomOutStep();
+}
+
+void MainWindow::onActionZoomFit() {
+  m_view_manager->fitView();
+}
+
 void MainWindow::onManualInspectorClosed(bool visible) {
   if (visible) { return; }
   QSignalBlocker check_state_blocker(ui->actionInspector);
   ui->actionInspector->setChecked(false);
 }
 
-void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString, nc::Program) {
+void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, const nc::Program& prog) {
   ui->fileListWidget->addItem(friendly_name);
+  createInfoPanel(friendly_name, fpath, prog);
+}
+
+void MainWindow::createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog) {
+  InfoPanel* info_panel = new InfoPanel(this);
+  info_panel->addInspectorValue(QString("Filepath"), fpath);
+  info_panel->addInspectorValue(QString("Name"), friendly_name);
+  info_panel->addInspectorValue(QString("Line Count"), prog.size());
+  m_info_panels.insert(friendly_name, info_panel);
+}
+
+void MainWindow::resetShownPanels() {
+  QVBoxLayout* vboxlayout = static_cast<QVBoxLayout*>(ui->inspectorContentsWidget->layout());
+  for (auto [key, value] : m_info_panels.asKeyValueRange()) {
+    vboxlayout->removeWidget(value);
+    value->hide();
+  }
 }
 
 void MainWindow::connectActions() {
@@ -80,7 +132,10 @@ void MainWindow::connectActions() {
     X(Close)      \
     X(Open)       \
     X(Save)       \
-    X(SaveAs)     
+    X(SaveAs)     \
+    X(ZoomIn)     \
+    X(ZoomOut)    \
+    X(ZoomFit)
 
   #define X(action_name)        \
   connect(                      \

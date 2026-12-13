@@ -99,6 +99,10 @@ class ViewManager : public QObject {
 
     virtual bool eventFilter(QObject* watched, QEvent* event) override;
 
+    void changeZoom(double factor);
+    void zoomInStep();
+    void zoomOutStep();
+
   signals:
     void statusMessage(QString msg, int timeout);
 };
