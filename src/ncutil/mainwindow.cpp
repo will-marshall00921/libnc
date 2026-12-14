@@ -132,6 +132,22 @@ void MainWindow::createInfoPanel(QString friendly_name, QString fpath, const nc:
   info_panel->addInspectorValue(QString("Name"), friendly_name);
   info_panel->addInspectorValue(QString("Line Count"), prog.size());
   m_info_panels.insert(friendly_name, info_panel);
+  connect(
+    info_panel,
+    &InfoPanel::rapidColorChanged,
+    m_view_manager,
+    [&, friendly_name](int r, int g, int b) {
+      m_view_manager->updateRapidColor(friendly_name, QColor(r, g, b));
+    }
+  );
+  connect(
+    info_panel,
+    &InfoPanel::cutColorChanged,
+    m_view_manager,
+    [&, friendly_name](int r, int g, int b) {
+      m_view_manager->updateCutColor(friendly_name, QColor(r, g, b));
+    }
+  );
 }
 
 void MainWindow::removeInfoPanel(const QString& friendly_name) {

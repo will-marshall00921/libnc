@@ -239,3 +239,21 @@ void ViewManager::zoomOutStep() {
   // MAGIC: 1/1.15
   changeZoom(0.8695652173913044);
 }
+
+void ViewManager::updateRapidColor(
+  const QString& friendly_name, const QColor& color
+) {
+  auto prog_it = m_drawn_programs.find(friendly_name);
+  if (prog_it == m_drawn_programs.end()) { return; }
+  prog_it->rapid_color = color;
+  prog_it->sync_scene_items(m_view);
+}
+
+void ViewManager::updateCutColor(
+  const QString& friendly_name, const QColor& color
+) {
+  auto prog_it = m_drawn_programs.find(friendly_name);
+  if (prog_it == m_drawn_programs.end()) { return; }
+  prog_it->cut_color = color;
+  prog_it->sync_scene_items(m_view);
+}

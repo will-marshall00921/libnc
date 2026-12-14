@@ -18,8 +18,9 @@ ViewManager::DrawnProgram::DrawnProgram() : rapid_item { nullptr }
                                           , rapid_path()
                                           , cut_path()
                                           , bounds(-10.0, -10.0, 20.0, 20.0)
-                                          , rapid_color(180, 90, 40)
-                                          , cut_color(30, 120, 210) {}
+                                          , rapid_color(ViewManager::DrawnProgram::default_rapid_color)
+                                          , cut_color(ViewManager::DrawnProgram::default_cut_color) 
+                                          {}
 
 void ViewManager::DrawnProgram::append_arc(
   std::size_t block_index,
@@ -136,8 +137,9 @@ void ViewManager::DrawnProgram::sync_scene_items(QGraphicsView* view) {
     sc = new QGraphicsScene(view);
     view->setScene(sc);
   }
+  QPen rapid_pen(rapid_color, 0.0);
+  rapid_pen.setStyle(Qt::DashLine);
   if (rapid_item == nullptr) {
-    QPen rapid_pen(rapid_color, 0.0);
     rapid_pen.setStyle(Qt::DashLine);
     rapid_item = sc->addPath(rapid_path, rapid_pen);
     rapid_item->setZValue(0.0);
@@ -145,16 +147,18 @@ void ViewManager::DrawnProgram::sync_scene_items(QGraphicsView* view) {
     if (rapid_item->scene() != sc) {
       sc->addItem(rapid_item);
     }
+    rapid_item->setPen(rapid_pen);
     rapid_item->setPath(rapid_path);
   }
+  QPen cut_pen(cut_color, 0.0);
   if (cut_item == nullptr) {
-    QPen cut_pen(cut_color, 0.0);
     cut_item = sc->addPath(cut_path, cut_pen);
     cut_item->setZValue(1.0);
   } else {
     if (cut_item->scene() != sc) {
       sc->addItem(cut_item);
     }
+    cut_item->setPen(cut_pen);
     cut_item->setPath(cut_path);
   }
   // sc->setSceneRect(bounds);

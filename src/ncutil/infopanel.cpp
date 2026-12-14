@@ -3,11 +3,15 @@
 // Created: 12/12/2026, 10:07:50 PM
 
 #include "infopanel.hpp"
+#include "viewmanager.hpp"
 
 #include <QtWidgets/QVBoxLayout>
 
 InfoPanel::InfoPanel(QWidget* parent) : QFrame(parent)
-                                      , m_items() {
+                                      , m_items() 
+                                      , m_item_count { 0 } 
+                                      , m_rapid_color_selector { nullptr }
+                                      , m_cut_color_selector { nullptr } { 
   QVBoxLayout* layout = new QVBoxLayout(this);
   setSizePolicy(
     QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum)
@@ -17,6 +21,36 @@ InfoPanel::InfoPanel(QWidget* parent) : QFrame(parent)
     layout->setObjectName("infoPanelLayout");
   }
   setLayout(layout);
+  const QColor initial_rapid_color = ViewManager::DrawnProgram::default_rapid_color;
+  m_rapid_color_selector = new ColorSelector(
+    "Rapids",
+    initial_rapid_color.red(), 
+    initial_rapid_color.green(), 
+    initial_rapid_color.blue(), 
+    this
+  );
+  const QColor initial_cut_color = ViewManager::DrawnProgram::default_cut_color;
+  m_cut_color_selector = new ColorSelector(
+    "Cuts",
+    initial_cut_color.red(),
+    initial_cut_color.green(),
+    initial_cut_color.blue(),
+    this
+  );
+  layout->addWidget(m_rapid_color_selector);
+  layout->addWidget(m_cut_color_selector);
+  connect(
+    m_rapid_color_selector,
+    &ColorSelector::colorChanged,
+    this,
+    &rapidColorChanged
+  );
+  connect(
+    m_cut_color_selector,
+    &ColorSelector::colorChanged,
+    this,
+    &cutColorChanged
+  );
 }
 
 InfoPanel::~InfoPanel() noexcept {

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1127</width>
-    <height>665</height>
+    <width>969</width>
+    <height>434</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -36,7 +36,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1127</width>
+     <width>969</width>
      <height>33</height>
     </rect>
    </property>
@@ -73,9 +73,15 @@
      <verstretch>0</verstretch>
     </sizepolicy>
    </property>
+   <property name="minimumSize">
+    <size>
+     <width>350</width>
+     <height>96</height>
+    </size>
+   </property>
    <property name="maximumSize">
     <size>
-     <width>300</width>
+     <width>350</width>
      <height>524287</height>
     </size>
    </property>
@@ -115,8 +121,8 @@
          <rect>
           <x>0</x>
           <y>0</y>
-          <width>282</width>
-          <height>569</height>
+          <width>332</width>
+          <height>338</height>
          </rect>
         </property>
         <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -135,7 +141,7 @@
            <property name="sizeHint" stdset="0">
             <size>
              <width>17</width>
-             <height>269</height>
+             <height>119</height>
             </size>
            </property>
           </spacer>
@@ -247,9 +253,6 @@
   <action name="actionCloseFiles">
    <property name="text">
     <string>Close File(s)</string>
-   </property>
-   <property name="shortcut">
-    <string extracomment="Del">Del</string>
    </property>
   </action>
  </widget>

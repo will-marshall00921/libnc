@@ -37,7 +37,6 @@ class ViewManager : public QObject {
       bool active_cut;
     };
 
-  private:
     struct DrawnProgram {
       QGraphicsPathItem* rapid_item;
       QGraphicsPathItem* cut_item;
@@ -47,6 +46,9 @@ class ViewManager : public QObject {
       std::vector<MoveSpan> moves;
       QColor rapid_color;
       QColor cut_color;
+
+      static constexpr QColor default_rapid_color = QColor(180, 90, 40);
+      static constexpr QColor default_cut_color = QColor(30, 120, 210);
 
       DrawnProgram();
 
@@ -104,6 +106,10 @@ class ViewManager : public QObject {
     void changeZoom(double factor);
     void zoomInStep();
     void zoomOutStep();
+
+  public slots:
+    void updateRapidColor(const QString& friendly_name, const QColor& color);
+    void updateCutColor(const QString& friendly_name, const QColor& color);
 
   signals:
     void statusMessage(QString msg, int timeout);

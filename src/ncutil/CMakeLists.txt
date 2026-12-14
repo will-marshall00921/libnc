@@ -15,6 +15,8 @@ qt_add_executable(ncutil
   infopanel.cpp
   inspectorvalue.cpp
   inspectorvalue.ui
+  colorselector.cpp
+  colorselector.ui
   ${RESOURCE_SOURCES}
 )
 qt_wrap_cpp(ncutil
@@ -30,8 +32,10 @@ qt_wrap_cpp(ncutil
   infopanel.cpp
   inspectorvalue.hpp
   inspectorvalue.cpp
+  colorselector.hpp
+  colorselector.cpp
 )
-qt_wrap_ui(ncutil mainwindow.ui OPTIONS "--no-autoconnection")
+qt_wrap_ui(ncutil mainwindow.ui colorselector.ui OPTIONS "--no-autoconnection")
 qt_wrap_ui(ncutil
   inspectorvalue.ui
 )
