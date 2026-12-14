@@ -23,31 +23,36 @@ int main(int argc, char** argv) {
       if (!observed_output.is_g53()) {
         std::cerr << "For Input:\n"
                   << "\t" << input_good_str << "\n"
-                  << "Expected G53 flag, but did not observe G53 flag\n\n";
+                  << "Expected G53 flag, but did not observe G53 flag\n"
+                  << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
         return 1;
       }
       if (observed_output.is_g20()) {
         std::cerr << "For Input:\n"
                   << "\t" << input_good_str << "\n"
-                  << "Observed unexpected G20 flag\n\n";
+                  << "Observed unexpected G20 flag\n"
+                  << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
         return 2;
       }
       if (observed_output.is_g21()) {
         std::cerr << "For Input:\n"
                   << "\t" << input_good_str << "\n"
-                  << "Observed unexpected G21 flag\n\n";
+                  << "Observed unexpected G21 flag\n"
+                  << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
         return 2;
       }
       if (observed_output.is_g90()) {
         std::cerr << "For Input:\n"
                   << "\t" << input_good_str << "\n"
-                  << "Observed unexpected G90 flag\n\n";
+                  << "Observed unexpected G90 flag\n"
+                  << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
         return 2;
       }
       if (observed_output.is_g91()) {
         std::cerr << "For Input:\n"
                   << "\t" << input_good_str << "\n"
-                  << "Observed unexpected G91 flag\n\n";
+                  << "Observed unexpected G91 flag\n"
+                  << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
         return 2;
       }
 
@@ -57,14 +62,16 @@ int main(int argc, char** argv) {
         if (observed_it == observed_params.end()) {
           std::cerr << "For Input:\n"
                     << "\t" << input_good_str << "\n"
-                    << "Expected X parameter but did not observe one\n\n";
+                    << "Expected X parameter but did not observe one\n"
+                    << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
           return 3;
         }
         if (param.second != (*observed_it).second) {
           std::cerr << "For Input:\n"
                     << "\t" << input_good_str << "\n"
                     << "Expected " << param.first << " Value: " << param.second << "\n"
-                    << "Observed " << param.first << " Value: " << (*observed_it).second << "\n\n";
+                    << "Observed " << param.first << " Value: " << (*observed_it).second << "\n"
+                    << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
           return 3;
         }
       }
@@ -73,7 +80,8 @@ int main(int argc, char** argv) {
         if (expected_it == expected_params.end()) {
           std::cerr << "For Input:\n"
                     << "\t" << input_good_str << "\n"
-                    << "Observed Unexpected Parameter: " << obs_param.first << obs_param.second << "\n\n";
+                    << "Observed Unexpected Parameter: " << obs_param.first << obs_param.second << "\n"
+                    << "Parsed Block (no modals): " << observed_output.as_str() << "\n";
           return 4;
         }
       }

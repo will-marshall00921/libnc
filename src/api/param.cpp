@@ -8,7 +8,9 @@
 #include <string>
 
 nc::Param nc::Param::init_and_check(char tp) {
-  if (std::islower(static_cast<unsigned char>(tp))) { tp = static_cast<char>(std::toupper(static_cast<unsigned char>(tp))); }
+  if (std::islower(static_cast<unsigned char>(tp))) { 
+    tp = static_cast<char>(std::toupper(static_cast<unsigned char>(tp))); 
+  }
   nc::Param::Type param_type;
   switch (tp) {
     case 'X':
@@ -24,6 +26,7 @@ nc::Param nc::Param::init_and_check(char tp) {
     case 'T':
     case 'F':
     case 'S':
+    case '(':
       param_type = static_cast<nc::Param::Type>(tp);
       break;
     default:

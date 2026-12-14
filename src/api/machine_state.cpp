@@ -138,7 +138,7 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     } else { 
       dx = (is_absolute_position)
         ? (param_it->second - m_position[0])
-        : (param_it->second); 
+        : (static_cast<const double&>(param_it->second)); 
     }
     param_it = block_params.find(nc::Param::Y);
     if (param_it == block_params.end()) {
@@ -146,7 +146,7 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     } else { 
       dy = (is_absolute_position)
         ? (param_it->second - m_position[1])
-        : (param_it->second); 
+        : (static_cast<const double&>(param_it->second)); 
     }
     param_it = block_params.find(nc::Param::Z);
     if (param_it == block_params.end()) {
@@ -154,7 +154,7 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     } else { 
       dz = (is_absolute_position)
         ? (param_it->second - m_position[2])
-        : (param_it->second); 
+        : (static_cast<const double&>(param_it->second)); 
     }
     const double travel_speed_mmpm = (m_units_mode == Millimeters) 
       ? (m_feed_rate)
@@ -178,42 +178,42 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
       end_position[0] = m_position[0];
     } else {
       end_position[0] = (is_absolute_position) 
-        ? (param_it->second) 
-        : (m_position[0] + param_it->second);
+        ? (static_cast<const double&>(param_it->second)) 
+        : (param_it->second + m_position[0]);
     }
     param_it = block_params.find(nc::Param::Y);
     if (param_it == block_params.end()) {
       end_position[1] = m_position[1];
     } else {
       end_position[1] = (is_absolute_position) 
-        ? (param_it->second) 
-        : (m_position[1] + param_it->second);
+        ? (static_cast<const double&>(param_it->second)) 
+        : (param_it->second + m_position[1]);
     }
     param_it = block_params.find(nc::Param::Z);
     if (param_it == block_params.end()) {
       end_position[2] = m_position[2];
     } else {
       end_position[2] = (is_absolute_position) 
-        ? (param_it->second) 
-        : (m_position[2] + param_it->second);
+        ? (static_cast<const double&>(param_it->second)) 
+        : (param_it->second + m_position[2]);
     }
     param_it = block_params.find(nc::Param::I);
     if (param_it == block_params.end()) {
       arc_center_offset[0] = 0.0;
     } else {
-      arc_center_offset[0] = param_it->second;
+      arc_center_offset[0] = static_cast<const double&>(param_it->second);
     }
     param_it = block_params.find(nc::Param::J);
     if (param_it == block_params.end()) {
       arc_center_offset[1] = 0.0;
     } else {
-      arc_center_offset[1] = param_it->second;
+      arc_center_offset[1] = static_cast<const double&>(param_it->second);
     }
     param_it = block_params.find(nc::Param::K);
     if (param_it == block_params.end()) {
       arc_center_offset[2] = 0.0;
     } else {
-      arc_center_offset[2] = param_it->second;
+      arc_center_offset[2] = static_cast<const double&>(param_it->second);
     }
     double start_position[3] = { m_position[0], m_position[1], m_position[2] };
     if (m_units_mode == Inches) {

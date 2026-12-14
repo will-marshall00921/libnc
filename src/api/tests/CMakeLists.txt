@@ -18,6 +18,6 @@ create_test(block_parse)
 create_test(read_program)
 add_custom_command(
   TARGET test_read_program POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/test_program.nc"
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/test_program.nc"
           "${CMAKE_CURRENT_BINARY_DIR}/test_program.nc"
 )

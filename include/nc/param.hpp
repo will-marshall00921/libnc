@@ -10,6 +10,7 @@
  */
 
 #include <ostream>
+#include <string>
 #include <unordered_map>
 #include <utility>
 
@@ -46,6 +47,102 @@ namespace nc {
         T = 'T', ///< Tool selection parameter
         F = 'F', ///< Feed rate parameter, modal
         S = 'S', ///< Spindle speed/laser power parameter, modal
+        InlineComment = '(', ///< Inline comments represented as a parameter
+      };
+
+      /**
+       * A basic container for either a double value or an inline comment
+       */
+      class DoubleOrComment {
+        double m_double_val;
+        bool m_contains_comment;
+        std::string m_comment_str;
+
+        public:
+          /**
+           * Double initializing constructor
+           * @param x The double value to initialize with
+           */
+          inline DoubleOrComment(double x) noexcept : m_double_val { x }
+                                                    , m_contains_comment { false }
+                                                    , m_comment_str() {}
+          
+          /**
+           * Comment initializing constructor
+           * @param s
+           */
+          inline explicit DoubleOrComment(const std::string& s) : m_double_val { 0.0 }
+                                                                , m_contains_comment { true }
+                                                                , m_comment_str(s) {}
+          
+          /**
+           * Copy constructor
+           * @param other The instance to copy
+           */
+          DoubleOrComment(const DoubleOrComment& other) = default;
+          /**
+           * Move constructor
+           * @param other The instance to move
+           */
+          DoubleOrComment(DoubleOrComment&& other) noexcept = default;
+
+          /**
+           * Destructor
+           */
+          ~DoubleOrComment() noexcept = default;
+
+          /**
+           * Copy assignment operator
+           * @param other The instance to copy
+           * @returns *this
+           */
+          DoubleOrComment& operator = (const DoubleOrComment& other) = default;
+          /**
+           * Move assignment operator
+           * @param other The instance to move
+           * @returns *this
+           */
+          DoubleOrComment& operator = (DoubleOrComment&& other) noexcept = default;
+
+          /**
+           * Cast to double reference
+           * @returns A reference to the contained double value
+           */
+          operator double&() noexcept { return m_double_val; }
+          /**
+           * Cast to const double reference
+           * @returns A non-modifiable reference to the contained double value
+           */
+          operator const double&() const noexcept { return m_double_val; }
+
+          DoubleOrComment& operator *= (double rhs) noexcept {
+            m_double_val *= rhs;
+            return (*this);
+          }
+
+          DoubleOrComment& operator += (double rhs) noexcept {
+            m_double_val += rhs;
+            return (*this);
+          }
+
+          DoubleOrComment& operator -= (double rhs) noexcept {
+            m_double_val -= rhs;
+            return (*this);
+          }
+
+          DoubleOrComment& operator /= (double rhs) noexcept {
+            m_double_val /= rhs;
+            return (*this);
+          }
+
+          inline bool contains_comment() const noexcept { return m_contains_comment; }
+          inline std::string comment() const noexcept { return m_comment_str; }
+          inline std::string comment(const std::string& s) {
+            auto old_s = m_comment_str;
+            m_contains_comment = true;
+            m_comment_str = s;
+            return old_s;
+          }
       };
 
     private: 
@@ -112,6 +209,8 @@ namespace nc {
        * @exception Throws std::invalid_argument if the given character does not result in a valid parameter
        */
       static Param init_and_check(char tp);
+
+      bool contains_comment() const noexcept { return m_type == InlineComment; }
   };
 
   /**
@@ -122,14 +221,36 @@ namespace nc {
    */
   inline std::ostream& operator << (std::ostream& os, Param p) noexcept { return (os << static_cast<char>(p.type())); }
 
+  inline std::ostream& operator << (std::ostream& os, Param::DoubleOrComment x) noexcept {
+    return (
+      (x.contains_comment()) ? (os << x.comment() << ")") : (os << static_cast<const double&>(x))
+    );
+  }
+
   /**
-   * Alias for a map using nc::Param as the key type and double as the value type
+   * Alias for a map using nc::Param as the key type and Param::DoubleOrComment as the value type
    */
-  using ParamMap = std::unordered_map<Param, double>;
+  using ParamMap = std::unordered_map<Param, Param::DoubleOrComment>;
   /**
-   * Alias for a std::pair containing a nc::Param and a double value
+   * Alias for a std::pair containing a nc::Param and a double/comment value
    */
-  using ParamMapEntry = std::pair<Param, double>;
+  using ParamMapEntry = std::pair<Param, Param::DoubleOrComment>;
+
+  inline double operator + (Param::DoubleOrComment lhs, double rhs) {
+    return (lhs += rhs);
+  }
+
+  inline double operator - (Param::DoubleOrComment lhs, double rhs) {
+    return (lhs -= rhs);
+  }
+
+  inline double operator * (Param::DoubleOrComment lhs, double rhs) {
+    return (lhs *= rhs);
+  }
+
+  inline double operator / (Param::DoubleOrComment lhs, double rhs) {
+    return (lhs /= rhs);
+  }
 }
 
 /**

@@ -1,5 +1,6 @@
-G90 G21;
-G0 X0000.0000 Y0000.0000;
+(full line CAD-style comment)
+G90 G21; some comment
+G0 (an inline comment) X0000.0000 Y0000.0000;
 G21 G91;
 G01 X0000.3000 Y0 F0100;
 M03 S1000;

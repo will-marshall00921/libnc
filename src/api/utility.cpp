@@ -7,14 +7,10 @@
 #include <fstream>
 #include <sstream>
 
-bool is_comment_or_blank_line(const std::string& s) {
+bool is_blank_line(const std::string& s) {
   const std::string ignored_chars = " \f\n\r\t\v";
   auto first_checked_pos = s.find_first_not_of(ignored_chars);
   if (first_checked_pos == std::string::npos) {
-    return true;
-  }
-  const char check_char = s[first_checked_pos];
-  if ((check_char == ';') || (check_char == '(')) {
     return true;
   }
   return false;
@@ -30,7 +26,7 @@ nc::Program nc::read_program(const std::string& fpath) {
   std::string line_read;
   int line_number = 1;
   while (std::getline(file, line_read)) {
-    if (is_comment_or_blank_line(line_read)) {
+    if (is_blank_line(line_read)) {
       ++line_number;
       continue;
     }
@@ -58,10 +54,10 @@ bool nc::write_program(const std::string& fpath, const Program& prog) noexcept {
 
   for (const nc::Block& block : prog) {
     const std::string block_modal_commands = block.modal_str();
-    if (!block_modal_commands.empty()) {
-      file << block_modal_commands << "\n";
-    }
     const std::string block_command = block.as_str();
+    if (!block_modal_commands.empty()) {
+      file << block_modal_commands << ((block_command.empty()) ? ("\n") : (" "));
+    }
     if (!block_command.empty()) { file << block.as_str() << "\n"; }
   }
 

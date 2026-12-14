@@ -65,7 +65,7 @@ bool try_parse_code(std::string::const_iterator& it, const std::string::const_it
   const std::string::const_iterator digit_start = it;
   std::string::const_iterator digit_end = (it + 1);
   while ((++it) != end) {
-    if ((!std::isdigit(static_cast<unsigned char>(*it))) && ((*it) != '.')) {
+    if ((std::isdigit(static_cast<unsigned char>(*it)) == 0) && ((*it) != '.')) {
       digit_end = it;
       break;
     }
@@ -94,43 +94,82 @@ bool try_parse_param(std::string::const_iterator& it, const std::string::const_i
     it_moved = false;
     return false;
   }
-  bool negate_needed = false;
-  if ((it + 1) == end) { it_moved = false; return false; }
-  if ((*(++it)) == '-') { negate_needed = true; ++it; }
-  it_moved = true;
-  if (it == end) { return false; }
-  if (!std::isdigit(static_cast<unsigned char>(*it))) {
-    return false;
-  }
-  const std::string::const_iterator digit_start = it;
-  std::string::const_iterator digit_end = (it + 1);
-  while ((++it) != end) {
-    if ((!std::isdigit(static_cast<unsigned char>(*it))) && ((*it) != '.')) {
-      digit_end = it;
-      break;
+  if (!out.first.contains_comment()) {
+    bool negate_needed = false;
+    if ((it + 1) == end) { it_moved = false; return false; }
+    if ((*(++it)) == '-') { negate_needed = true; ++it; }
+    it_moved = true;
+    if (it == end) { return false; }
+    if (!std::isdigit(static_cast<unsigned char>(*it))) {
+      return false;
     }
-  }
-  if (it == end) { digit_end = end; }
-  try {
-    out.second = std::stod(std::string(digit_start, digit_end));
-    if (negate_needed) { out.second *= -1.; }
-  } catch (...) {
-    return false;
+    const std::string::const_iterator digit_start = it;
+    std::string::const_iterator digit_end = (it + 1);
+    while ((++it) != end) {
+      if ((!std::isdigit(static_cast<unsigned char>(*it))) && ((*it) != '.')) {
+        digit_end = it;
+        break;
+      }
+    }
+    if (it == end) { digit_end = end; }
+    try {
+      out.second = std::stod(std::string(digit_start, digit_end));
+      if (negate_needed) { out.second *= -1.; }
+    } catch (...) {
+      return false;
+    }
+  } else { // contains comment
+    if ((it + 1) == end) { it_moved = false; return false; }
+    const auto comment_start = (++it);
+    std::string::const_iterator comment_end = comment_start;
+    it_moved = true;
+    bool comment_end_found = false;
+    while ((++it) != end) {
+      if ((*it) == ')') {
+        comment_end = (it++);
+        comment_end_found = true;
+        break;
+      }
+    }
+    if ((it == end) && (!comment_end_found)) { comment_end = end; }
+    out.second = nc::Param::DoubleOrComment(
+      std::string(comment_start, comment_end)
+    );
   }
   return true;
 }
 
 nc::Block nc::Block::parse(std::string s) {
-  std::string::const_iterator it = strip_all_space_chars(s).begin();
+  // NOTE: Strips newlines
+  auto loc = s.find_last_not_of("\r\n");
+  if (loc != s.npos) {
+    s.erase(s.begin() + loc + 1, s.end());
+  }
+  std::string::const_iterator it = s.begin();
   const std::string::const_iterator end = s.end();
   bool read_attempted = false;
 
   std::unordered_map<nc::Code, bool> codes_parsed;
   nc::ParamMap params_parsed;
+  std::string comment;
 
   while (it != end) {
     const char it_char = (*it);
-    if ((it_char == ';') || (it_char == '(')) { break; } // NOTE: Stop parsing at comment characters
+    // NOTE: Skips space characters between parsing
+    if (std::isspace(static_cast<unsigned char>(it_char)) != 0) {
+      ++it;
+      continue; 
+    }
+    if (it_char == ';') {
+      (++it);
+      while ((it != end) && (std::isspace(static_cast<unsigned char>(*it)) != 0)) {
+        ++it;
+      }
+      const std::string::const_iterator comment_start = it;
+      comment = std::string(comment_start, end);
+      it = end;
+      continue;
+    }
     nc::Code code_buf = nc::Code(); // NOTE: Initializes a dummy code instance
     nc::ParamMapEntry param_buf(nc::Param(nc::Param::X), 0.0); // NOTE: Initializes a dummy param instance
     if (try_parse_code(it, end, code_buf, read_attempted)) {
@@ -158,9 +197,9 @@ nc::Block nc::Block::parse(std::string s) {
     throw std::invalid_argument(std::string("Encountered invalid GRBL control character in line: ").append(s));
   }
 
-  if (codes_parsed.empty()) {
-    throw std::invalid_argument(std::string("No commands encountered in line: ").append(s));
-  }
+  // if (codes_parsed.empty()) {
+  //   throw std::invalid_argument(std::string("No commands encountered in line: ").append(s));
+  // }
 
   int block_flags = NO_FLAGS;
   auto flag_it = codes_parsed.find(nc::Code(nc::Code::G53));
@@ -190,13 +229,20 @@ nc::Block nc::Block::parse(std::string s) {
   }
   const bool no_codes_left = codes_parsed.empty();
   const nc::Code parsed_code_type = (no_codes_left) ? (nc::Code::NullCode) : ((*codes_parsed.begin()).first);
-  if (no_codes_left && (!params_parsed.empty())) {
-    throw std::invalid_argument(std::string("Parameters present with no command in line: ").append(s));
-  } else if (codes_parsed.size() > 1) {
+  // if (no_codes_left && (!params_parsed.empty())) {
+  //   throw std::invalid_argument(std::string("Parameters present with no command in line: ").append(s));
+  // } else if (codes_parsed.size() > 1) {
+  //   throw std::invalid_argument(std::string("Multiple commands present in line: ").append(s));
+  // }
+  if (codes_parsed.size() > 1) {
     throw std::invalid_argument(std::string("Multiple commands present in line: ").append(s));
   }
 
-  return nc::Block(parsed_code_type, params_parsed, block_flags);
+  nc::Block ret(parsed_code_type, params_parsed, block_flags);
+  if (!comment.empty()) {
+    ret.line_end_comment() = comment;
+  }
+  return ret;
 }
 
 std::string nc::Block::as_str() const noexcept {
@@ -207,6 +253,9 @@ std::string nc::Block::as_str() const noexcept {
   }
   for (const nc::ParamMapEntry& param : m_params) {
     ss << " " << param.first << std::fixed << param.second;
+  }
+  if (!m_line_end_comment.empty()) {
+    ss << "; " << m_line_end_comment;
   }
   return ss.str();
 }

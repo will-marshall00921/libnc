@@ -34,6 +34,8 @@ namespace nc {
 
     int m_flags;
 
+    std::string m_line_end_comment;
+
     protected:
       // ==== Flag Methods ====
 
@@ -279,6 +281,18 @@ namespace nc {
        * @returns The string representing the contained modal state changes, if present. Returns an empty string if no modal changes are contained.
        */
       std::string modal_str() const noexcept;
+
+      /**
+       * Read the contained line end comment
+       * @returns A read-only reference to the contained line end comment string
+       */
+      inline const std::string& line_end_comment() const noexcept { return m_line_end_comment; }
+
+      /**
+       * Read or write to the contained line end comment
+       * @returns A reference to the contained line end comment string
+       */
+      inline std::string& line_end_comment() noexcept { return m_line_end_comment; }
 
       Block() = delete;
   };
