@@ -28,3 +28,4 @@
 #include <nc/block.hpp>
 #include <nc/machine_state.hpp>
 #include <nc/utility.hpp>
+#include <nc/program_merger.hpp>

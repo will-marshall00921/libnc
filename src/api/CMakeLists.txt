@@ -8,6 +8,7 @@ add_library(libncapi_objs
   "code.cpp"
   "machine_state.cpp"
   "param.cpp"
+  "program_merger.cpp"
   "utility.cpp"
 )
 target_include_directories(libncapi_objs PUBLIC ${LIBNC_INCLUDE})

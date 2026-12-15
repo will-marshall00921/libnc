@@ -3,6 +3,7 @@
 // Created: 11/24/2026, 2:18:00 PM
 
 #include <nc/utility.hpp>
+#include <nc/program_merger.hpp>
 #include <string>
 #include <stdexcept>
 #include <iterator>
@@ -100,23 +101,19 @@ int main(int argc, char** argv) {
               << "\t\tPrints this message.\n" << std::endl;
     return 0;
   }
-  nc::Program combined_program;
+  nc::ProgramMerger merger;
   for (const std::string& input_path : args.input_paths) {
+    nc::Program input_program;
     try {
-      nc::Program input_program = nc::read_program(input_path);
-      const nc::Code& input_final_code = input_program.back().code();
-      if ((input_final_code == nc::Code::M30) || (input_final_code == nc::Code::M2)) {
-        input_program.erase(std::prev(input_program.end()));
-      }
-      combined_program.reserve(input_program.size() + combined_program.size());
-      combined_program.insert(combined_program.end(), input_program.begin(), input_program.end());
+      input_program = nc::read_program(input_path);
+      merger.append(input_program);
       std::cout << "-- Read input file: '" << input_path << "' (" << input_program.size() << " lines)" << std::endl;
     } catch (const std::exception& e) {
       std::cerr << "Failed to read file '" << input_path << "': " << e.what() << std::endl;
       return 1;
     }
   }
-  combined_program.push_back(nc::Block(nc::Code::M30, {}));
+  nc::Program combined_program = merger.merge();
   if (!nc::write_program(args.output_path, combined_program)) {
     std::cerr << "Failed to write file '" << args.output_path << "'!" << std::endl;
     return 1;
