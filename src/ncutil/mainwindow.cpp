@@ -4,6 +4,7 @@
 
 #include "mainwindow.hpp"
 #include "ui_mainwindow.h"
+#include "mergeutility.hpp"
 
 #include <QtWidgets/QApplication>
 #include <QtCore/QMetaObject>
@@ -19,6 +20,7 @@ MainWindow::MainWindow() : QMainWindow(nullptr)
                          , m_file_manager { new FileManager(this) }
                          , m_view_manager { new ViewManager }
                          , m_settings("WMAudio", "ncutil", this)
+                         , m_program_manager { new ProgramManager(this) }
                          {
   this->initializeSettings();
   ui->setupUi(this);
@@ -51,7 +53,17 @@ MainWindow::MainWindow() : QMainWindow(nullptr)
 }
 
 MainWindow::~MainWindow() noexcept {
+  if (m_program_manager != nullptr) {
+    delete m_program_manager;
+  }
+  if (m_file_manager != nullptr) {
+    delete m_file_manager;
+  }
+  if (m_view_manager != nullptr) {
+    delete m_view_manager;
+  }
   if (ui) {
+    // NOTE: Since all the InfoPanels are owned by the ui at this stage, no need to explicitly delete them
     delete ui;
   }
 }
@@ -107,6 +119,50 @@ void MainWindow::onActionZoomFit() {
   m_view_manager->fitView();
 }
 
+void MainWindow::onActionMerge() {
+  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+  MergeUtility* merge_utility = nullptr;
+  if (selections.isEmpty()) { 
+    merge_utility = new MergeUtility(
+      m_program_manager,
+      {},
+      this
+    );
+  } else {
+    std::vector<MergeUtility::GuiMergeEntry> inputs(selections.size(), MergeUtility::GuiMergeEntry());
+    for (int i = 0 ; i < selections.size() ; ++i) {
+      auto& input = inputs[i];
+      input.friendly_name = selections[i]->text();
+    }
+    merge_utility = new MergeUtility(
+      m_program_manager,
+      inputs,
+      this
+    );
+  }
+  merge_utility->setAttribute(Qt::WA_DeleteOnClose);
+  merge_utility->setModal(true);
+  connect(
+    merge_utility,
+    &MergeUtility::programCreated,
+    this,
+    &onFileManagerFileLoaded
+  );
+  connect(
+    merge_utility,
+    &MergeUtility::requestProgramClose,
+    this,
+    &closeFile
+  );
+  connect(
+    merge_utility,
+    &MergeUtility::programCreated,
+    m_view_manager,
+    &ViewManager::loadProgram
+  );
+  merge_utility->open();
+}
+
 void MainWindow::onManualInspectorClosed(bool visible) {
   if (visible) { return; }
   QSignalBlocker check_state_blocker(ui->actionInspector);
@@ -122,6 +178,7 @@ void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, c
       + QString("_").append(QString::number(++copy_count))
     ); 
   }
+  m_program_manager->addEntry(final_friendly_name, prog);
   ui->fileListWidget->addItem(final_friendly_name);
   createInfoPanel(final_friendly_name, fpath, prog);
 }
@@ -176,6 +233,7 @@ void MainWindow::closeFile(const QString& friendly_name) {
     found_item = ui->fileListWidget->takeItem(item_index);
     delete found_item;
   }
+  m_program_manager->removeEntry(friendly_name);
   m_view_manager->closeProgram(friendly_name);
   removeInfoPanel(friendly_name);
 }
@@ -189,7 +247,8 @@ void MainWindow::connectActions() {
     X(SaveAs)     \
     X(ZoomIn)     \
     X(ZoomOut)    \
-    X(ZoomFit)
+    X(ZoomFit)    \
+    X(Merge)      
 
   #define X(action_name)        \
   connect(                      \
@@ -259,10 +318,6 @@ void MainWindow::connectFileManagerToViewManager() {
     &FileManager::fileLoaded,
     m_view_manager,
     [this](QString friendly_name, QString fpath, const nc::Program& program) {
-      // NOTE: Removing this to temporarily allow more than one program to display
-      // 
-      // m_view_manager->clearProgram();
-      
       m_view_manager->loadProgram(friendly_name, fpath, program);
     },
     Qt::QueuedConnection

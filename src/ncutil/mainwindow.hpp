@@ -8,12 +8,14 @@
 #include "filemanager.hpp"
 #include "viewmanager.hpp"
 #include "infopanel.hpp"
+#include "programmanager.hpp"
 
 #include <QtWidgets/QMainWindow>
 #include <QtCore/QSettings>
 #include <QtCore/QMap>
 
 #include <cstddef>
+#include <vector>
 
 namespace Ui {
   class MainWindow;
@@ -28,6 +30,8 @@ class MainWindow : public QMainWindow {
   QSettings m_settings;
   QMap<QString, InfoPanel*> m_info_panels;
   std::size_t m_panels_shown;
+
+  ProgramManager* m_program_manager;
 
   public:
     MainWindow();
@@ -44,6 +48,7 @@ class MainWindow : public QMainWindow {
     void onActionZoomIn();
     void onActionZoomOut();
     void onActionZoomFit();
+    void onActionMerge();
     void onManualInspectorClosed(bool visible);
 
     void onFileManagerFileLoaded(QString friendly_name, QString, const nc::Program&);

@@ -17,6 +17,10 @@ qt_add_executable(ncutil
   inspectorvalue.ui
   colorselector.cpp
   colorselector.ui
+  fileinputwidget.cpp
+  fileinputwidget.ui
+  mergeutility.cpp
+  mergeutility.ui
   ${RESOURCE_SOURCES}
 )
 qt_wrap_cpp(ncutil
@@ -34,8 +38,19 @@ qt_wrap_cpp(ncutil
   inspectorvalue.cpp
   colorselector.hpp
   colorselector.cpp
+  fileinputwidget.cpp
+  fileinputwidget.hpp
+  mergeutility.cpp
+  mergeutility.hpp
+  programmanager.hpp
 )
-qt_wrap_ui(ncutil mainwindow.ui colorselector.ui OPTIONS "--no-autoconnection")
+qt_wrap_ui(ncutil 
+  mainwindow.ui 
+  colorselector.ui
+  fileinputwidget.ui
+  mergeutility.ui
+  OPTIONS "--no-autoconnection"
+)
 qt_wrap_ui(ncutil
   inspectorvalue.ui
 )

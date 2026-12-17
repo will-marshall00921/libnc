@@ -113,7 +113,7 @@ void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program&
     const nc::ParamMap& block_params = block.params();
     const auto r_it = block_params.find(nc::Param::R);
     const bool has_r = (r_it != block_params.end());
-    const double r_val = (has_r) ? (r_it->second) : (0.0);
+    const double r_val = (has_r) ? (static_cast<double>(r_it->second)) : (0.0);
     state << block;
     const double x1 = state.x();
     const double y1 = state.y();
