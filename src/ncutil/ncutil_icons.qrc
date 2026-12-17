@@ -1,0 +1,13 @@
+<RCC>
+  <qresource prefix="AppIcon">
+    <file alias="AppIcon">icons/app_icon_multisize.ico</file>
+    <file alias="AppIcon16x16">icons/app_icon_16x16.png</file>
+    <file alias="AppIcon20x20">icons/app_icon_20x20.png</file>
+    <file alias="AppIcon24x24">icons/app_icon_24x24.png</file>
+    <file alias="AppIcon32x32">icons/app_icon_32x32.png</file>
+    <file alias="AppIcon48x48">icons/app_icon_48x48.png</file>
+    <file alias="AppIcon64x64">icons/app_icon_64x64.png</file>
+    <file alias="AppIcon256x256">icons/app_icon_256x256.png</file>
+    <file alias="AppIcon128x128">icons/app_icon_128x128.png</file>
+  </qresource>
+</RCC>
