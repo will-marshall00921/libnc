@@ -3,9 +3,11 @@
 // Created: 11/22/2026, 4:18:03 PM
 
 #include <nc/utility.hpp>
+#include <nc/machine_state.hpp>
 #include <stdexcept>
 #include <fstream>
 #include <sstream>
+#include <cmath>
 
 bool is_blank_line(const std::string& s) {
   const std::string ignored_chars = " \f\n\r\t\v";
@@ -62,4 +64,47 @@ bool nc::write_program(const std::string& fpath, const Program& prog) noexcept {
   }
 
   return true;
+}
+
+nc::Program nc::translate_program(nc::Program prog, double dx, double dy, double dz) noexcept {
+  nc::MachineState machine_state;
+  machine_state.disable_warnings();
+  auto process_block = [&](nc::Block& b) {
+    nc::ParamMap& block_params = b.params();
+    auto param_it = block_params.find(nc::Param::X);
+    if (param_it != block_params.end()) {
+      param_it->second += dx;
+    } else if (std::abs(dx) > 1e-9) {
+      block_params.insert_or_assign(nc::Param::X, dx);
+    }
+    param_it = block_params.find(nc::Param::Y);
+    if (param_it != block_params.end()) {
+      param_it->second += dy;
+    } else if (std::abs(dy) > 1e-9) {
+      block_params.insert_or_assign(nc::Param::Y, dy);
+    }
+    param_it = block_params.find(nc::Param::Z);
+    if (param_it != block_params.end()) {
+      param_it->second += dz;
+    } else if ((std::abs(dz) > 1e-9)) {
+      block_params.insert_or_assign(nc::Param::Z, dz);
+    }
+  };
+  for (nc::Block& block : prog) {
+    machine_state << block;
+    if (machine_state.position_mode() == nc::MachineState::Relative) {
+      continue;
+    }
+    switch (block.code().type()) {
+      case nc::Code::G0:
+      case nc::Code::G1:
+      case nc::Code::G2:
+      case nc::Code::G3:
+        if (!block.is_g53()) { process_block(block); }
+        break;
+      default:
+        break;
+    }
+  }
+  return prog;
 }
