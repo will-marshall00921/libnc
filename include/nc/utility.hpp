@@ -44,6 +44,16 @@ namespace nc {
    * @returns True on success, false otherwise
    */
   LIBNC_EXPORT bool write_program(const std::string& fpath, const Program& prog) noexcept;
+
+  /**
+   * Perform a linear translation on a program
+   * @param prog The program to translate
+   * @param dx The x-component of the desired translation.
+   * @param dy The y-component of the desired translation.
+   * @param dz The z-component of the desired translation.
+   * @returns The translated program
+   */
+  LIBNC_EXPORT Program translate_program(nc::Program prog, double dx, double dy, double dz = 0.0) noexcept;
 }
 
 #endif // LIBNC_UTILITY_HPP

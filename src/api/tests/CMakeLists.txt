@@ -16,6 +16,7 @@ create_test(param_init_and_check)
 create_test(code_init_and_check)
 create_test(block_parse)
 create_test(read_program)
+create_test(translate_program)
 add_custom_command(
   TARGET test_read_program POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/test_program.nc"

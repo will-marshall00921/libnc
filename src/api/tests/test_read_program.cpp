@@ -15,9 +15,9 @@ int main(int argc, char** argv) {
   const std::string input_fpath = "test_program.nc";
   nc::Program expected_output = {
     nc::Block(nc::Code::NullCode, {{nc::Param::InlineComment, nc::Param::DoubleOrComment("full line CAD-style comment")}}),
-    nc::Block(nc::Code::NullCode, {}, nc::Block::G90_FLAG | nc::Block::G21_FLAG),
+    nc::Block(nc::Code::NullCode, {}, nc::Block::G91_FLAG | nc::Block::G21_FLAG),
     nc::Block(nc::Code::G0, {{nc::Param::InlineComment, nc::Param::DoubleOrComment("an inline comment")}, {nc::Param::X, 0.0}, {nc::Param::Y, 0.0}}),
-    nc::Block(nc::Code::NullCode, {}, nc::Block::G21_FLAG | nc::Block::G91_FLAG),
+    nc::Block(nc::Code::NullCode, {}, nc::Block::G21_FLAG | nc::Block::G90_FLAG),
     nc::Block(nc::Code::G1, {{nc::Param::X, 0.3}, {nc::Param::Y, 0.}, {nc::Param::F, 100.}}),
     nc::Block(nc::Code::M3, {{nc::Param::S, 1000.}}),
     nc::Block(nc::Code::G2, {{nc::Param::X, 0.}, {nc::Param::Y, 0.}, {nc::Param::I, -0.3}, {nc::Param::J, 0.}}),

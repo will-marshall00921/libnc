@@ -111,72 +111,34 @@ int main(int argc, char** argv) {
     return 0;
   }
 
-  nc::Program input_program;
+  nc::Program program;
   try {
-    input_program = nc::read_program(args.input_path);
+    program = nc::read_program(args.input_path);
   } catch (const std::exception& e) {
     std::cerr << "Failed to read file '" << args.input_path << "': " << e.what()
               << std::endl;
     return 1;
   }
-  std::cout << "-- Read file: '" << args.input_path << "' (" << input_program.size() << " lines)\n";
-  if (input_program.empty()) {
+  std::cout << "-- Read file: '" << args.input_path << "' (" << program.size() << " lines)\n";
+  if (program.empty()) {
     std::cout << "-- Nothing to translate! Exiting...\n";
     return 0;
   }
   std::cout << "-- Starting translation...\n";
-  nc::Program output_program;
-  output_program.reserve(input_program.size());
-  nc::MachineState machine_state;
-  machine_state.disable_warnings();
-  auto process_block = [](nc::Block b, double dx, double dy, double dz) {
-    nc::ParamMap& block_params = b.params();
-    auto param_it = block_params.find(nc::Param::X);
-    if (param_it != block_params.end()) {
-      param_it->second += dx;
-    } else {
-      block_params.insert_or_assign(nc::Param::X, dx);
-    }
-    param_it = block_params.find(nc::Param::Y);
-    if (param_it != block_params.end()) {
-      param_it->second += dy;
-    } else {
-      block_params.insert_or_assign(nc::Param::Y, dy);
-    }
-    param_it = block_params.find(nc::Param::Z);
-    if (param_it != block_params.end()) {
-      param_it->second += dz;
-    } else {
-      block_params.insert_or_assign(nc::Param::Z, dz);
-    }
-    return b;
-  };
-  for (const nc::Block& input_block : input_program) {
-    machine_state << input_block;
-    if (machine_state.position_mode() == nc::MachineState::Relative) {
-      output_program.push_back(input_block);
-      continue;
-    }
-    switch (input_block.code().type()) {
-      case nc::Code::G0:
-      case nc::Code::G1:
-      case nc::Code::G2:
-      case nc::Code::G3:
-        output_program.push_back(process_block(input_block, args.x_offset, args.y_offset, args.z_offset));
-        break;
-      default:
-        output_program.push_back(input_block);
-        break;
-    }
-  }
+  program = nc::translate_program(
+    program, 
+    args.x_offset, 
+    args.y_offset, 
+    args.z_offset
+  );
   std::cout << "-- Translation complete! Saving to file...\n";
 
-  if (!nc::write_program(args.output_path, output_program)) {
+  if (!nc::write_program(args.output_path, program)) {
     std::cerr << "Failed to write output file '" << args.output_path << "'!"
               << std::endl;
     return 1;
   }
-  std::cout << "-- Wrote output file: '" << args.output_path << "' (" << output_program.size() << " lines)!"
+  std::cout << "-- Wrote output file: '" << args.output_path << "' (" << program.size() << " lines)!"
             << std::endl;
   return 0;
 }
