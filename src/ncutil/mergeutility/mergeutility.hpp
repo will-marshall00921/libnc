@@ -12,8 +12,8 @@
 #include <vector>
 #include <cstddef>
 
-#include "fileinputwidget.hpp"
-#include "programmanager.hpp"
+#include <fileinputwidget.hpp>
+#include <programmanager.hpp>
 
 #include <nc/utility.hpp>
 

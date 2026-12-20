@@ -5,8 +5,8 @@
 #ifndef INFOPANEL_HPP
 #define INFOPANEL_HPP
 
-#include "inspectorvalue.hpp"
-#include "colorselector.hpp"
+#include <inspectorvalue.hpp>
+#include <colorselector.hpp>
 
 #include <cstddef>
 

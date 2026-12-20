@@ -9,7 +9,7 @@
 #include <QtCore/QString>
 #include <QtCore/QStringList>
 
-#include "programmanager.hpp"
+#include <programmanager.hpp>
 
 #include <nc/utility.hpp>
 
