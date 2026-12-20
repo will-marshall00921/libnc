@@ -88,6 +88,7 @@ void ViewManager::assignView(QGraphicsView* view) {
 
 // NOTE: Currently assumes everything is XY plane
 void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program& program) {
+
   DrawnProgram* drawn_program = nullptr;
   auto prog_it = m_drawn_programs.find(friendly_name);
   if (prog_it != m_drawn_programs.end()) {
@@ -163,8 +164,8 @@ void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program&
     b.adjust(-pad_x, -pad_y, pad_x, pad_y);
     drawn_program->bounds = b;
   }
-  fitView();
   drawn_program->sync_scene_items(m_view);
+  fitView();
 }
 
 void ViewManager::clearProgram(const QString& friendly_name) {
@@ -188,7 +189,7 @@ void ViewManager::closeProgram(const QString& friendly_name) {
 
 void ViewManager::fitView() {
   QRectF total_bounds = QRectF(-10.0, -10.0, 20.0, 20.0);
-  for (auto [name, prog] : m_drawn_programs.asKeyValueRange()) {
+  for (const auto& [name, prog] : m_drawn_programs.asKeyValueRange()) {
     total_bounds = total_bounds.united(prog.bounds);
   }
   if ((m_view != nullptr) && total_bounds.isValid() && (!total_bounds.isEmpty())) {

@@ -49,9 +49,10 @@ class MainWindow : public QMainWindow {
     void onActionZoomOut();
     void onActionZoomFit();
     void onActionMerge();
+    void onActionTranslate();
     void onManualInspectorClosed(bool visible);
 
-    void onFileManagerFileLoaded(QString friendly_name, QString, const nc::Program&);
+    void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);
     
     void createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog);
     void removeInfoPanel(const QString& friendly_name);
@@ -63,7 +64,6 @@ class MainWindow : public QMainWindow {
     void connectActions();
     void connectStatusBar();
     void connectFileManager();
-    void connectFileManagerToViewManager();
 
     void initializeSettings();
 

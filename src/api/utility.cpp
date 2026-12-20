@@ -69,28 +69,33 @@ bool nc::write_program(const std::string& fpath, const Program& prog) noexcept {
 nc::Program nc::translate_program(nc::Program prog, double dx, double dy, double dz) noexcept {
   nc::MachineState machine_state;
   machine_state.disable_warnings();
-  auto process_block = [&](nc::Block& b) {
+  static auto process_block = [](nc::Block b, double x0, double y0, double z0, double dx, double dy, double dz) {
     nc::ParamMap& block_params = b.params();
     auto param_it = block_params.find(nc::Param::X);
     if (param_it != block_params.end()) {
       param_it->second += dx;
     } else if (std::abs(dx) > 1e-9) {
-      block_params.insert_or_assign(nc::Param::X, dx);
+      block_params.insert_or_assign(nc::Param::X, x0 + dx);
     }
     param_it = block_params.find(nc::Param::Y);
     if (param_it != block_params.end()) {
       param_it->second += dy;
     } else if (std::abs(dy) > 1e-9) {
-      block_params.insert_or_assign(nc::Param::Y, dy);
+      block_params.insert_or_assign(nc::Param::Y, y0 + dy);
     }
     param_it = block_params.find(nc::Param::Z);
     if (param_it != block_params.end()) {
       param_it->second += dz;
     } else if ((std::abs(dz) > 1e-9)) {
-      block_params.insert_or_assign(nc::Param::Z, dz);
+      block_params.insert_or_assign(nc::Param::Z, z0 + dz);
     }
+    return b;
   };
+  double x0, y0, z0;
   for (nc::Block& block : prog) {
+    x0 = machine_state.x();
+    y0 = machine_state.y();
+    z0 = machine_state.z();
     machine_state << block;
     if (machine_state.position_mode() == nc::MachineState::Relative) {
       continue;
@@ -100,7 +105,7 @@ nc::Program nc::translate_program(nc::Program prog, double dx, double dy, double
       case nc::Code::G1:
       case nc::Code::G2:
       case nc::Code::G3:
-        if (!block.is_g53()) { process_block(block); }
+        if (!block.is_g53()) { block = process_block(block, x0, y0, z0, dx, dy, dz); }
         break;
       default:
         break;

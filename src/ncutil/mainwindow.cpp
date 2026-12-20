@@ -5,6 +5,7 @@
 #include "mainwindow.hpp"
 #include "ui_mainwindow.h"
 #include "mergeutility.hpp"
+#include "translateutility.hpp"
 
 #include <QtWidgets/QApplication>
 #include <QtCore/QMetaObject>
@@ -14,6 +15,7 @@
 #include <QtCore/QSignalBlocker>
 #include <QtWidgets/QScrollArea>
 #include <QtWidgets/QListWidget>
+#include <QtCore/QDir>
 
 MainWindow::MainWindow() : QMainWindow(nullptr)
                          , ui { new Ui::MainWindow }
@@ -28,7 +30,6 @@ MainWindow::MainWindow() : QMainWindow(nullptr)
   this->connectActions();
   this->connectStatusBar();
   this->connectFileManager();
-  this->connectFileManagerToViewManager();
   connect(
     ui->fileListWidget,
     &QListWidget::itemSelectionChanged,
@@ -98,7 +99,27 @@ void MainWindow::onActionCloseFiles() {
   }
 }
 
-void MainWindow::onActionSave() {}
+void MainWindow::onActionSave() {
+  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+  if (selections.isEmpty()) { return; }
+  for (auto item : selections) {
+    const QString& selection_text = item->text();
+    const QString selected_file = selection_text + QString(".nc");
+    QDir save_dir(m_settings.value("RecentOpenDirectory").toString());
+    const QString save_path = save_dir.filePath(selected_file);
+    if (
+      nc::write_program(
+        save_path.toStdString(), 
+        m_program_manager->get_entry(m_program_manager->index_of_entry(selection_text)).program
+      )
+    ) {
+      QString message = "Wrote file: '";
+      message.append(save_path)
+        .append("'!");
+      ui->statusBar->showMessage(message, 10000);
+    }
+  }
+}
 
 void MainWindow::onActionSaveAs() {}
 
@@ -156,11 +177,41 @@ void MainWindow::onActionMerge() {
   );
   connect(
     merge_utility,
-    &MergeUtility::programCreated,
-    m_view_manager,
-    &ViewManager::loadProgram
+    &MergeUtility::statusMessage,
+    ui->statusBar,
+    &QStatusBar::showMessage
   );
   merge_utility->open();
+}
+
+void MainWindow::onActionTranslate() {
+  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+  TranslateUtility* translate_utility = new TranslateUtility(
+    m_program_manager,
+    (selections.isEmpty()) ? ("") : (selections.back()->text()),
+    this
+  );
+  translate_utility->setAttribute(Qt::WA_DeleteOnClose);
+  translate_utility->setModal(true);
+  connect(
+    translate_utility,
+    &TranslateUtility::programCreated,
+    this,
+    &onFileManagerFileLoaded
+  );
+  connect(
+    translate_utility,
+    &TranslateUtility::requestProgramClose,
+    this,
+    &closeFile
+  );
+  connect(
+    translate_utility,
+    &TranslateUtility::statusMessage,
+    ui->statusBar,
+    &QStatusBar::showMessage
+  );
+  translate_utility->open();
 }
 
 void MainWindow::onManualInspectorClosed(bool visible) {
@@ -169,7 +220,7 @@ void MainWindow::onManualInspectorClosed(bool visible) {
   ui->actionInspector->setChecked(false);
 }
 
-void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, const nc::Program& prog) {
+void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, nc::Program prog) {
   QString final_friendly_name = friendly_name;
   int copy_count = 0;
   while (m_info_panels.contains(final_friendly_name)) { 
@@ -181,6 +232,7 @@ void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, c
   m_program_manager->addEntry(final_friendly_name, prog);
   ui->fileListWidget->addItem(final_friendly_name);
   createInfoPanel(final_friendly_name, fpath, prog);
+  m_view_manager->loadProgram(final_friendly_name, fpath, prog);
 }
 
 void MainWindow::createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog) {
@@ -248,7 +300,8 @@ void MainWindow::connectActions() {
     X(ZoomIn)     \
     X(ZoomOut)    \
     X(ZoomFit)    \
-    X(Merge)      
+    X(Merge)      \
+    X(Translate)
 
   #define X(action_name)        \
   connect(                      \
@@ -309,18 +362,6 @@ void MainWindow::connectFileManager() {
     FileManager::fileLoaded,
     this,
     &onFileManagerFileLoaded
-  );
-}
-
-void MainWindow::connectFileManagerToViewManager() {
-  connect(
-    m_file_manager,
-    &FileManager::fileLoaded,
-    m_view_manager,
-    [this](QString friendly_name, QString fpath, const nc::Program& program) {
-      m_view_manager->loadProgram(friendly_name, fpath, program);
-    },
-    Qt::QueuedConnection
   );
 }
 
