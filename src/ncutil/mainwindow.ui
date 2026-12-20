@@ -67,6 +67,7 @@
      <string>Tools</string>
     </property>
     <addaction name="actionMerge"/>
+    <addaction name="actionTranslate"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuView"/>
@@ -192,6 +193,9 @@
    </property>
   </action>
   <action name="actionSaveAs">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::DocumentSaveAs"/>
    </property>
@@ -267,10 +271,21 @@
    <property name="text">
     <string>Close File(s)</string>
    </property>
+   <property name="shortcut">
+    <string extracomment="Ctrl+Del">Ctrl+Del</string>
+   </property>
+   <property name="shortcutContext">
+    <enum>Qt::ShortcutContext::ApplicationShortcut</enum>
+   </property>
   </action>
   <action name="actionMerge">
    <property name="text">
     <string>Merge</string>
+   </property>
+  </action>
+  <action name="actionTranslate">
+   <property name="text">
+    <string>Translate</string>
    </property>
   </action>
  </widget>

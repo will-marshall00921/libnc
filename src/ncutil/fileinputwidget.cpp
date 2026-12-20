@@ -46,6 +46,7 @@ FileInputWidget::FileInputWidget(
 void FileInputWidget::setSelectedName(const QString& name) {
   QSignalBlocker combo_box_blocker(ui->inputComboBox);
   ui->inputComboBox->setCurrentText(name);
+  m_selected_name = name;
 }
 
 void FileInputWidget::setRepeatCount(std::size_t count) {
@@ -53,6 +54,7 @@ void FileInputWidget::setRepeatCount(std::size_t count) {
   if (count > 255) { count = 255; }
   QSignalBlocker spin_box_blocker(ui->countSpinBox);
   ui->countSpinBox->setValue(count);
+  m_repeat_count = count;
 }
 
 FileInputWidget::~FileInputWidget() noexcept {

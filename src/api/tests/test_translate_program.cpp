@@ -56,6 +56,22 @@ int main(int argc, char** argv) {
     const nc::ParamMap& observed_param_map = observed_it->params();
     auto expected_param_it = expected_param_map.begin();
     auto observed_param_it = observed_param_map.begin();
+    if (expected_it->code() != observed_it->code()) {
+      std::cerr << "Block code changed!\n"
+                << "At line: " << line_number << "\n"
+                << "Expected Code: " << expected_it->code() << "\n"
+                << "Observed Code: " << observed_it->code() << "\n\n";
+      return 1;
+    }
+    const std::string expected_modal_str = expected_it->modal_str();
+    const std::string observed_modal_str = observed_it->modal_str();
+    if (expected_modal_str.compare(observed_modal_str) != 0) {
+      std::cerr << "Modal flags changed!\n"
+                << "At line: " << line_number << "\n"
+                << "Expected Modal String: " << expected_modal_str << "\n"
+                << "Observed Modal String: " << observed_modal_str << "\n\n";
+      return 1;
+    }
     while ((expected_param_it != expected_param_map.end()) && (observed_param_it != observed_param_map.end())) {
       if (expected_param_it->first != observed_param_it->first) {
         std::cerr << "Parameter order changed or unexpected parameter found!\n"

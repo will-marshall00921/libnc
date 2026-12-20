@@ -93,7 +93,7 @@ nc::MachineState::ArcMode nc::MachineState::arc_mode(nc::MachineState::ArcMode _
 }
 
 nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcept {
-  static auto op_g0 = [this](const nc::Block& b) {
+  auto op_g0 = [this](const nc::Block& b) {
     const nc::ParamMap& block_params = b.params();
     auto param_it = block_params.find(nc::Param::X);
     if (param_it != block_params.end()) {
@@ -112,7 +112,7 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     }
   };
 
-  static auto op_g92 = [this](const nc::Block& b) {
+  auto op_g92 = [this](const nc::Block& b) {
     const nc::ParamMap& block_params = b.params();
     auto param_it = block_params.find(nc::Param::X);
     if (param_it != block_params.end()) {
@@ -128,7 +128,7 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     }
   };
 
-  static auto estimate_linear_time = [this](const nc::Block& b) {
+  auto estimate_linear_time = [this](const nc::Block& b) {
     const nc::ParamMap& block_params = b.params();
     double dx, dy, dz;
     auto param_it = block_params.find(nc::Param::X);
@@ -164,7 +164,7 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     return (60. * distance / travel_speed_mmpm);
   };
 
-  static auto estimate_arc_time = [this](const nc::Block& b, bool ccw = true) {
+  auto estimate_arc_time = [this](const nc::Block& b, bool ccw = true) {
     const nc::ParamMap& block_params = b.params();
     double end_position[3];
     double arc_center_offset[3];
@@ -232,32 +232,32 @@ nc::MachineState& nc::MachineState::operator << (const nc::Block& block) noexcep
     double in_plane_arc_center_offset[2];
     double in_plane_arc_center_position[2];
     if (m_arc_mode == XY) {
-      in_plane_start_position[0] = m_position[0];
-      in_plane_start_position[1] = m_position[1];
+      in_plane_start_position[0] = start_position[0];
+      in_plane_start_position[1] = start_position[1];
       in_plane_end_position[0] = end_position[0];
       in_plane_end_position[1] = end_position[1];
       in_plane_arc_center_offset[0] = arc_center_offset[0];
       in_plane_arc_center_offset[1] = arc_center_offset[1];
-      in_plane_arc_center_position[0] = (m_position[0] + arc_center_offset[0]);
-      in_plane_arc_center_position[1] = (m_position[1] + arc_center_offset[1]);
+      in_plane_arc_center_position[0] = (start_position[0] + arc_center_offset[0]);
+      in_plane_arc_center_position[1] = (start_position[1] + arc_center_offset[1]);
     } else if (m_arc_mode == XZ) {
-      in_plane_start_position[0] = m_position[2];
-      in_plane_start_position[1] = m_position[0];
+      in_plane_start_position[0] = start_position[2];
+      in_plane_start_position[1] = start_position[0];
       in_plane_end_position[0] = end_position[2];
       in_plane_end_position[1] = end_position[0];
       in_plane_arc_center_offset[0] = arc_center_offset[2];
       in_plane_arc_center_offset[1] = arc_center_offset[0];
-      in_plane_arc_center_position[0] = (m_position[2] + arc_center_offset[2]);
-      in_plane_arc_center_position[1] = (m_position[0] + arc_center_offset[0]);
+      in_plane_arc_center_position[0] = (start_position[2] + arc_center_offset[2]);
+      in_plane_arc_center_position[1] = (start_position[0] + arc_center_offset[0]);
     } else {
-      in_plane_start_position[0] = m_position[1];
-      in_plane_start_position[1] = m_position[2];
+      in_plane_start_position[0] = start_position[1];
+      in_plane_start_position[1] = start_position[2];
       in_plane_end_position[0] = end_position[1];
       in_plane_end_position[1] = end_position[2];
       in_plane_arc_center_offset[0] = arc_center_offset[1];
       in_plane_arc_center_offset[1] = arc_center_offset[2];
-      in_plane_arc_center_position[0] = (m_position[1] + arc_center_offset[1]);
-      in_plane_arc_center_position[1] = (m_position[2] + arc_center_offset[2]);
+      in_plane_arc_center_position[0] = (start_position[1] + arc_center_offset[1]);
+      in_plane_arc_center_position[1] = (start_position[2] + arc_center_offset[2]);
     }
     const double in_plane_end_center_offset[2] = {
       in_plane_end_position[0] - in_plane_arc_center_position[0],
