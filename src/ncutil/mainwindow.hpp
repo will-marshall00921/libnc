@@ -5,10 +5,10 @@
 #ifndef MAINWINDOW_HPP
 #define MAINWINDOW_HPP
 
-#include "filemanager.hpp"
-#include "viewmanager.hpp"
-#include "infopanel.hpp"
-#include "programmanager.hpp"
+#include <filemanager.hpp>
+#include <viewmanager.hpp>
+#include <infopanel.hpp>
+#include <programmanager.hpp>
 
 #include <QtWidgets/QMainWindow>
 #include <QtCore/QSettings>
