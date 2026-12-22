@@ -4,7 +4,6 @@
 
 #include "filemanager.hpp"
 
-#include <QtWidgets/QMessageBox>
 #include <QtCore/QFileInfo>
 
 #include <stdexcept>
@@ -33,11 +32,7 @@ void FileManager::loadFile(QString filepath) {
   try {
     program = nc::read_program(filepath.toStdString());
   } catch (const std::exception& e) {
-    QMessageBox::critical(
-      m_parent_window,
-      "File Error",
-      QString("Failed to load file: ").append(e.what())
-    );
+    emit fileError(QString("Failed to load file: ").append(e.what()));
     emit statusMessage(QString("Failed to load file: ").append(filepath), 0);
     return;
   }

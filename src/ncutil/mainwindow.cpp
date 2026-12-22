@@ -17,6 +17,7 @@
 #include <QtWidgets/QScrollArea>
 #include <QtWidgets/QListWidget>
 #include <QtCore/QDir>
+#include <QtWidgets/QMessageBox>
 
 MainWindow::MainWindow() : QMainWindow(nullptr)
                          , ui { new Ui::MainWindow }
@@ -266,6 +267,14 @@ void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, n
   m_view_manager->loadProgram(final_friendly_name, fpath, prog);
 }
 
+void MainWindow::onFileManagerFileError(QString message) {
+  QMessageBox::critical(
+    this,
+    "File Error",
+    message
+  );
+}
+
 void MainWindow::createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog) {
   InfoPanel* info_panel = new InfoPanel(this);
   info_panel->addInspectorValue(QString("Filepath"), fpath);
@@ -394,6 +403,12 @@ void MainWindow::connectFileManager() {
     FileManager::fileLoaded,
     this,
     &onFileManagerFileLoaded
+  );
+  connect(
+    m_file_manager,
+    FileManager::fileError,
+    this,
+    &onFileManagerFileError
   );
 }
 

@@ -2,7 +2,6 @@
 // Author: Will Marshall
 // Created: 11/27/2026, 7:03:08 PM
 
-#include "rotate.hpp"
 #include <nc/utility.hpp>
 #include <nc/machine_state.hpp>
 #include <string>

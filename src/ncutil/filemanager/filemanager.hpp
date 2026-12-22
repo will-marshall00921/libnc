@@ -28,6 +28,7 @@ class FileManager : public QObject {
   signals:
     void fileLoaded(QString friendly_name, QString filepath, nc::Program program);
     void statusMessage(QString message, int timeout);
+    void fileError(QString message);
 };
 
 #endif // FILEMANAGER_HPP

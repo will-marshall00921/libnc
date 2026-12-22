@@ -54,7 +54,8 @@ class MainWindow : public QMainWindow {
     void onManualInspectorClosed(bool visible);
 
     void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);
-    
+    void onFileManagerFileError(QString message);
+
     void createInfoPanel(QString friendly_name, QString fpath, const nc::Program& prog);
     void removeInfoPanel(const QString& friendly_name);
     void resetShownPanels();
