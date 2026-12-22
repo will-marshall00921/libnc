@@ -34,6 +34,11 @@ add_subdirectory(
   "${CMAKE_CURRENT_BINARY_DIR}/translateutility"
 )
 
+add_subdirectory(
+  "rotateutility"
+  "${CMAKE_CURRENT_BINARY_DIR}/rotateutility"
+)
+
 qt_add_resources(RESOURCE_SOURCES ncutil_icons.qrc)
 qt_add_executable(ncutil
   main.cpp
@@ -60,6 +65,7 @@ target_link_libraries(ncutil
     ncutil_programmanager
     ncutil_translateutility
     ncutil_viewmanager
+    ncutil_rotateutility
 )
 target_compile_options(ncutil PRIVATE "-g")
 qt_generate_deploy_script(

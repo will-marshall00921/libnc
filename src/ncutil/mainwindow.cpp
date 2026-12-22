@@ -6,6 +6,7 @@
 #include "ui_mainwindow.h"
 #include "mergeutility.hpp"
 #include "translateutility.hpp"
+#include "rotateutility.hpp"
 
 #include <QtWidgets/QApplication>
 #include <QtCore/QMetaObject>
@@ -214,6 +215,36 @@ void MainWindow::onActionTranslate() {
   translate_utility->open();
 }
 
+void MainWindow::onActionRotate() {
+  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+  RotateUtility* rotate_utility = new RotateUtility(
+    m_program_manager,
+    (selections.isEmpty()) ? ("") : (selections.back()->text()),
+    this
+  );
+  rotate_utility->setAttribute(Qt::WA_DeleteOnClose);
+  rotate_utility->setModal(true);
+  connect(
+    rotate_utility,
+    &RotateUtility::programCreated,
+    this,
+    &onFileManagerFileLoaded
+  );
+  connect(
+    rotate_utility,
+    &RotateUtility::requestProgramClose,
+    this,
+    &closeFile
+  );
+  connect(
+    rotate_utility,
+    &RotateUtility::statusMessage,
+    ui->statusBar,
+    &QStatusBar::showMessage
+  );
+  rotate_utility->open();
+}
+
 void MainWindow::onManualInspectorClosed(bool visible) {
   if (visible) { return; }
   QSignalBlocker check_state_blocker(ui->actionInspector);
@@ -301,7 +332,8 @@ void MainWindow::connectActions() {
     X(ZoomOut)    \
     X(ZoomFit)    \
     X(Merge)      \
-    X(Translate)
+    X(Translate)  \
+    X(Rotate)
 
   #define X(action_name)        \
   connect(                      \

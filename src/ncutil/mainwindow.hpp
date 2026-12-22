@@ -50,6 +50,7 @@ class MainWindow : public QMainWindow {
     void onActionZoomFit();
     void onActionMerge();
     void onActionTranslate();
+    void onActionRotate();
     void onManualInspectorClosed(bool visible);
 
     void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);

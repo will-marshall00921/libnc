@@ -68,6 +68,7 @@
     </property>
     <addaction name="actionMerge"/>
     <addaction name="actionTranslate"/>
+    <addaction name="actionRotate"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuView"/>
@@ -286,6 +287,11 @@
   <action name="actionTranslate">
    <property name="text">
     <string>Translate</string>
+   </property>
+  </action>
+  <action name="actionRotate">
+   <property name="text">
+    <string>Rotate</string>
    </property>
   </action>
  </widget>

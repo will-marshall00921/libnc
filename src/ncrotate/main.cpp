@@ -237,36 +237,36 @@ int main(int argc, char** argv) {
     return 0; 
   }
   std::cout << "-- Parsing input file: '" << args.input_path << "'\n";
-  nc::Program input_program;
+  nc::Program program;
   try {
-    input_program = nc::read_program(args.input_path);
+    program = nc::read_program(args.input_path);
   } catch (const std::exception& e) {
     std::cerr << "-- Failed to read file: " << e.what() << std::endl;
     return 1;
   }
-  std::cout << "-- File read: '" << args.input_path << "' (" << input_program.size() << " lines)\n";
-  if (input_program.empty()) {
+  std::cout << "-- File read: '" << args.input_path << "' (" << program.size() << " lines)\n";
+  if (program.empty()) {
     std::cout << "-- No program contents! Exiting...\n";
     return 0;
   }
-  nc::Program output_program;
-  output_program.reserve(input_program.size());
-  nc::MachineState machine_state;
-  machine_state.disable_warnings();
-  Vec3 axis(args.axis_x_direction, args.axis_y_direction, args.axis_z_direction);
-  axis = axis.normalized();
-  const Vec3 axis_origin(args.x_position, args.y_position, args.z_position);
-  const double theta = (args.rotate_angle * 3.141592653589793 / 180.);
   std::cout << "-- Processing rotation...\n";
-  for (const nc::Block& input_block : input_program) {
-    output_program.push_back(process_block(machine_state, input_block, axis_origin, axis, theta));
+  try {
+    program = nc::rotate_program(
+      program,
+      args.rotate_angle,
+      args.x_position, args.y_position, args.z_position,
+      args.axis_x_direction, args.axis_y_direction, args.axis_z_direction
+    );
+  } catch (std::exception& e) {
+    std::cerr << "ERROR: Proccess failed: " << e.what() << "\nExiting...\n";
+    return 1;
   }
   std::cout << "-- Processing complete! Writing to file...\n";
-  if (!nc::write_program(args.output_path, output_program)) {
+  if (!nc::write_program(args.output_path, program)) {
     std::cerr << "Failed to write file: '" << args.output_path << "'!\n";
     return 1;
   }
-  std::cout << "-- Wrote file: '" << args.output_path << "' (" << output_program.size() << " lines)\n";
+  std::cout << "-- Wrote file: '" << args.output_path << "' (" << program.size() << " lines)\n";
 
   return 0;
 }

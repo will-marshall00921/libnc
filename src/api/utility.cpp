@@ -9,6 +9,8 @@
 #include <sstream>
 #include <cmath>
 
+#include "rotation_utils.hpp"
+
 bool is_blank_line(const std::string& s) {
   const std::string ignored_chars = " \f\n\r\t\v";
   auto first_checked_pos = s.find_first_not_of(ignored_chars);
@@ -110,6 +112,38 @@ nc::Program nc::translate_program(nc::Program prog, double dx, double dy, double
       default:
         break;
     }
+  }
+  return prog;
+}
+
+nc::Program nc::rotate_program(
+  nc::Program prog,
+  double theta,
+  double x0, double y0, double z0,
+  double u, double v, double w
+) {
+  using namespace nc::_::rotation;
+  Vec3 axis(u, v, w);
+  const double given_axis_length = axis.norm();
+  if (given_axis_length < 1e-6) {
+    throw std::invalid_argument(
+      std::string("Given axis must have a practically non-zero length, given length: ")
+        .append(std::to_string(given_axis_length))
+    );
+  }
+  axis /= given_axis_length;
+  const Vec3 axis_origin(x0, y0, z0);
+  nc::MachineState machine_state;
+  machine_state.disable_warnings();
+  theta *= (3.141592653589793 / 180.); // MAGIC: degrees to radians conversion
+  for (nc::Block& block : prog) {
+    process_block(
+      machine_state,
+      block,
+      axis_origin,
+      axis,
+      theta
+    );
   }
   return prog;
 }

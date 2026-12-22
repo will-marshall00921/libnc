@@ -54,6 +54,27 @@ namespace nc {
    * @returns The translated program
    */
   LIBNC_EXPORT Program translate_program(nc::Program prog, double dx, double dy, double dz = 0.0) noexcept;
+
+  /**
+   * Rotate a program about a given axis of symmetry
+   * @param prog The progam to rotate
+   * @param theta The angle to rotate by, counter-clockwise is positive following the right-hand-rule.
+   * @param x0 The x-position of the axis origin. The default is 0.
+   * @param y0 The y-position of the axis origin. The default is 0.
+   * @param z0 The z-position of the axis origin. The default is 0.
+   * @param u The x-component of the axis direction. The default is 0.
+   * @param v The y-component of the axis direction. The default is 0.
+   * @param w The z-component of the axis direction. The default is 1.
+   * @returns The rotated program.
+   * @exception Throws std::invalid_argument if the given direction has a length of zero.
+   * @details The default argument version with only program and angle parameters simply rotates by theta about the z-axis.
+   */
+  LIBNC_EXPORT Program rotate_program(
+    nc::Program prog,
+    double theta,
+    double x0 = 0.0, double y0 = 0.0, double z0 = 0.0,
+    double u = 0.0, double v = 0.0, double w = 1.0
+  );
 }
 
 #endif // LIBNC_UTILITY_HPP

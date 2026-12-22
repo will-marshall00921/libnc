@@ -1,6 +1,6 @@
 # libnc
 ## About
-libnc is a simple GRBL-GCode ABI. The library additional provides several simple CLI GCode utility tools such as `ncmerge` and `nctranslate`.
+libnc is a simple GRBL-GCode ABI. The library additional provides several simple CLI GCode utility tools such as `ncmerge` and `nctranslate`, as well as a GUI tool `ncutil`.
 
 ### Author
 
@@ -31,6 +31,7 @@ NCMERGE      | Enable building ncmerge                      | ON
 NCTRANSLATE  | Enable building nctranslate                  | ON
 NCROTATE     | Enable building ncrotate                     | ON
 NCBREAK      | Enable building ncbreak                      | ON
+NCUTIL       | Enable building ncutil, requires Qt6         | ON
 LIBNC_DOCS   | Enable the libnc Doxygen documentation build | ON
 
 ## ncmerge
