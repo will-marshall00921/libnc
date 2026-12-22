@@ -7,6 +7,7 @@
 #include "mergeutility.hpp"
 #include "translateutility.hpp"
 #include "rotateutility.hpp"
+#include "mirrorutility.hpp"
 
 #include <QtWidgets/QApplication>
 #include <QtCore/QMetaObject>
@@ -246,6 +247,36 @@ void MainWindow::onActionRotate() {
   rotate_utility->open();
 }
 
+void MainWindow::onActionMirror() {
+  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+  MirrorUtility* mirror_utility = new MirrorUtility(
+    m_program_manager,
+    (selections.isEmpty()) ? ("") : (selections.back()->text()),
+    this
+  );
+  mirror_utility->setAttribute(Qt::WA_DeleteOnClose);
+  mirror_utility->setModal(true);
+  connect(
+    mirror_utility,
+    &MirrorUtility::programCreated,
+    this,
+    &onFileManagerFileLoaded
+  );
+  connect(
+    mirror_utility,
+    &MirrorUtility::requestProgramClose,
+    this,
+    &closeFile
+  );
+  connect(
+    mirror_utility,
+    &MirrorUtility::statusMessage,
+    ui->statusBar,
+    &QStatusBar::showMessage
+  );
+  mirror_utility->open();
+}
+
 void MainWindow::onManualInspectorClosed(bool visible) {
   if (visible) { return; }
   QSignalBlocker check_state_blocker(ui->actionInspector);
@@ -342,7 +373,8 @@ void MainWindow::connectActions() {
     X(ZoomFit)    \
     X(Merge)      \
     X(Translate)  \
-    X(Rotate)
+    X(Rotate)     \
+    X(Mirror)
 
   #define X(action_name)        \
   connect(                      \

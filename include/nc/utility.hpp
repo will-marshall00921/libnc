@@ -58,7 +58,7 @@ namespace nc {
   /**
    * Rotate a program about a given axis of symmetry
    * @param prog The progam to rotate
-   * @param theta The angle to rotate by, counter-clockwise is positive following the right-hand-rule.
+   * @param theta The angle to rotate by in degrees, counter-clockwise is positive following the right-hand-rule.
    * @param x0 The x-position of the axis origin. The default is 0.
    * @param y0 The y-position of the axis origin. The default is 0.
    * @param z0 The z-position of the axis origin. The default is 0.
@@ -74,6 +74,25 @@ namespace nc {
     double theta,
     double x0 = 0.0, double y0 = 0.0, double z0 = 0.0,
     double u = 0.0, double v = 0.0, double w = 1.0
+  );
+
+  /**
+   * Mirror a program over a given plane
+   * @param prog The program to mirror
+   * @param nx The x-component of the plane normal vector. The default is 1.
+   * @param ny The y-component of the plane normal vector. The default is 0.
+   * @param nz The z-component of the plane normal vector. The default is 0.
+   * @param x0 The x-position of the reference point in the plane. The default is 0.
+   * @param y0 The y-position of the reference point in the plane. The default is 0.
+   * @param z0 The z-position of the reference point in the plane. The default is 0.
+   * @returns The mirrored program
+   * @exception Throws std::invalid_argument if the given normal vector has a length of zero.
+   * @details The default argument version with only a given program mirrors over the Y-Z plane.
+   */
+  LIBNC_EXPORT Program mirror_program(
+    nc::Program prog,
+    double nx = 1.0, double ny = 0.0, double nz = 0.0,
+    double x0 = 0.0, double y0 = 0.0, double z0 = 0.0
   );
 }
 

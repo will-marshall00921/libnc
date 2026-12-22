@@ -51,6 +51,7 @@ class MainWindow : public QMainWindow {
     void onActionMerge();
     void onActionTranslate();
     void onActionRotate();
+    void onActionMirror();
     void onManualInspectorClosed(bool visible);
 
     void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);

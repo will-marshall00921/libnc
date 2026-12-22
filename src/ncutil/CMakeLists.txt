@@ -39,6 +39,11 @@ add_subdirectory(
   "${CMAKE_CURRENT_BINARY_DIR}/rotateutility"
 )
 
+add_subdirectory(
+  "mirrorutility"
+  "${CMAKE_CURRENT_BINARY_DIR}/mirrorutility"
+)
+
 qt_add_resources(RESOURCE_SOURCES ncutil_icons.qrc)
 qt_add_executable(ncutil
   main.cpp
@@ -66,6 +71,7 @@ target_link_libraries(ncutil
     ncutil_translateutility
     ncutil_viewmanager
     ncutil_rotateutility
+    ncutil_mirrorutility
 )
 target_compile_options(ncutil PRIVATE "-g")
 set_target_properties(ncutil

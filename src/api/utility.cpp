@@ -9,7 +9,9 @@
 #include <sstream>
 #include <cmath>
 
+#include "vector_utils.hpp"
 #include "rotation_utils.hpp"
+#include "mirror_utils.hpp"
 
 bool is_blank_line(const std::string& s) {
   const std::string ignored_chars = " \f\n\r\t\v";
@@ -123,7 +125,7 @@ nc::Program nc::rotate_program(
   double u, double v, double w
 ) {
   using namespace nc::_::rotation;
-  Vec3 axis(u, v, w);
+  nc::_::Vec3 axis(u, v, w);
   const double given_axis_length = axis.norm();
   if (given_axis_length < 1e-6) {
     throw std::invalid_argument(
@@ -132,7 +134,7 @@ nc::Program nc::rotate_program(
     );
   }
   axis /= given_axis_length;
-  const Vec3 axis_origin(x0, y0, z0);
+  const nc::_::Vec3 axis_origin(x0, y0, z0);
   nc::MachineState machine_state;
   machine_state.disable_warnings();
   theta *= (3.141592653589793 / 180.); // MAGIC: degrees to radians conversion
@@ -144,6 +146,30 @@ nc::Program nc::rotate_program(
       axis,
       theta
     );
+  }
+  return prog;
+}
+
+nc::Program nc::mirror_program(
+  nc::Program prog,
+  double nx, double ny, double nz,
+  double x0, double y0, double z0
+) {
+  using namespace nc::_::mirror;
+  nc::_::Vec3 n_vec(nx, ny, nz);
+  const double given_normal_vec_length = n_vec.norm();
+  if (given_normal_vec_length < 1e-6) {
+    throw std::invalid_argument(
+      std::string("Given axis must have a practically non-zero length, given length: ")
+        .append(std::to_string(given_normal_vec_length))
+    );
+  }
+  n_vec /= given_normal_vec_length;
+  const nc::_::Vec3 p0(x0, y0, z0);
+  nc::MachineState state;
+  state.disable_warnings();
+  for (nc::Block& b : prog) {
+    process_block(state, b, p0, n_vec);
   }
   return prog;
 }
