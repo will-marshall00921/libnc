@@ -68,6 +68,10 @@ target_link_libraries(ncutil
     ncutil_rotateutility
 )
 target_compile_options(ncutil PRIVATE "-g")
+set_target_properties(ncutil
+  PROPERTIES
+    WIN32_EXECUTABLE TRUE
+)
 qt_generate_deploy_script(
   OUTPUT_SCRIPT DEPLOY_NCUTIL_SCRIPT
   TARGET ncutil
