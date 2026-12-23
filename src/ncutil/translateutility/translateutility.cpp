@@ -162,18 +162,26 @@ void TranslateUtility::doTranslation() {
   const auto& target_entry = m_program_manager->get_entry(
     m_program_manager->index_of_entry(m_target_name)
   );
+  QString message = "Starting translation operator on '";
+  message.append(m_target_name).append("'...");
+  emit consoleMessage(message);
   nc::Program translated = nc::translate_program(
     target_entry.program, 
     m_offsets[DX_INDEX], 
     m_offsets[DY_INDEX], 
     m_offsets[DZ_INDEX]
   );
+  message = "Translation operator completed successfully!";
+  emit consoleMessage(message);
   if (!m_move_copy) {
     emit requestProgramClose(m_target_name);
     m_output_name = m_target_name;
-  } else if (m_output_name.isEmpty()) { return; }
+  } else if (m_output_name.isEmpty()) { 
+    // TODO: Prevent the user from even getting to here without an output name when necessary
+    return; 
+  }
   emit programCreated(m_output_name, QString(""), translated);
-  QString message = "Translation complete! (";
+  message = "Translation complete! (";
   message.append(QString::number(m_offsets[DX_INDEX]))
     .append(", ")
     .append(QString::number(m_offsets[DY_INDEX]))

@@ -88,10 +88,17 @@ void ViewManager::assignView(QGraphicsView* view) {
 
 // NOTE: Currently assumes everything is XY plane
 void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program& program) {
-
+  QString message("Loading paths for '");
+  message.append(friendly_name).append("' (")
+  .append(QString::number(program.size()))
+  .append(" lines)...");
+  emit consoleMessage(message);
   DrawnProgram* drawn_program = nullptr;
   auto prog_it = m_drawn_programs.find(friendly_name);
   if (prog_it != m_drawn_programs.end()) {
+    message = "Path entries already exist for '";
+    message.append(friendly_name).append("' and will be overwritten!");
+    emit consoleMessage(message);
     DrawnProgram& existing_prog = *prog_it;
     existing_prog.moves.clear();
     existing_prog.rapid_path = QPainterPath();
@@ -148,6 +155,8 @@ void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program&
       );
     }
   }
+  message = "Paths parsed successfully! Fitting view and drawing...";
+  emit consoleMessage(message);
   QRectF b = drawn_program->rapid_path.boundingRect().united(
     drawn_program->cut_path.boundingRect()
   );
@@ -171,6 +180,9 @@ void ViewManager::loadProgram(QString friendly_name, QString, const nc::Program&
 void ViewManager::clearProgram(const QString& friendly_name) {
   auto prog_it = m_drawn_programs.find(friendly_name);
   if (prog_it == m_drawn_programs.end()) { return; }
+  QString message("Clearing paths for program '");
+  message.append(friendly_name).append("'!");
+  emit consoleMessage(message);
   DrawnProgram& prog = (*prog_it);
   prog.moves.clear();
   prog.rapid_path = QPainterPath();
@@ -182,6 +194,9 @@ void ViewManager::clearProgram(const QString& friendly_name) {
 void ViewManager::closeProgram(const QString& friendly_name) {
   auto prog_it = m_drawn_programs.find(friendly_name);
   if (prog_it == m_drawn_programs.end()) { return; }
+  QString message("Deleting paths for program '");
+  message.append(friendly_name).append("'!");
+  emit consoleMessage(message);
   DrawnProgram& prog = (*prog_it);
   prog.detach_scene_items(m_view);
   m_drawn_programs.erase(prog_it);

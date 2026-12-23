@@ -9,6 +9,7 @@
 #include <viewmanager.hpp>
 #include <infopanel.hpp>
 #include <programmanager.hpp>
+#include <consoledockwidget.hpp>
 
 #include <QtWidgets/QMainWindow>
 #include <QtCore/QSettings>
@@ -33,6 +34,8 @@ class MainWindow : public QMainWindow {
 
   ProgramManager* m_program_manager;
 
+  ConsoleDockWidget* m_console;
+
   public:
     MainWindow();
 
@@ -53,6 +56,8 @@ class MainWindow : public QMainWindow {
     void onActionRotate();
     void onActionMirror();
     void onManualInspectorClosed(bool visible);
+    void onActionConsole(bool checked);
+    void onManualConsoleClosed(bool visible);
 
     void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);
     void onFileManagerFileError(QString message);
@@ -67,6 +72,7 @@ class MainWindow : public QMainWindow {
     void connectActions();
     void connectStatusBar();
     void connectFileManager();
+    void connectConsole();
 
     void initializeSettings();
 

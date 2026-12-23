@@ -103,7 +103,11 @@ void MergeUtility::onOutputLineEditTextChanged(const QString& text) {
 
 void MergeUtility::onButtonBoxAccepted() {
   // TODO: Figure out how to make it more clear you can't accept without a output name
-  if (ui->outputLineEdit->text().isEmpty()) { return; }
+  if (ui->outputLineEdit->text().isEmpty()) { 
+    QString message("No output name specified! Aborting merge...");
+    emit consoleMessage(message);
+    return; 
+  }
   mergeSelections();
   if (m_should_close_sources) {
     for (auto input_widget : m_input_widgets) {
@@ -137,23 +141,32 @@ void MergeUtility::mergeSelections() {
   const QString output_name = ui->outputLineEdit->text();
   int merged_count = 0;
   int merged_repeated_count = 0;
+  QString message("Starting merge...");
+  emit consoleMessage(message);
   for (const auto input_widget : m_input_widgets) {
     const QString& input_name = input_widget->selectedName();
     const auto entry_index = m_program_manager->index_of_entry(input_name);
     if (entry_index != ProgramManager::npos) {
       const std::size_t repeat_count = static_cast<std::size_t>(input_widget->repeatCount());
       merger.append(m_program_manager->get_entry(entry_index).program, repeat_count);
+      message = QString("Program '")
+        .append(input_name)
+        .append("' will be repeated ")
+        .append(QString::number(repeat_count))
+        .append(" time(s)!");
+      emit consoleMessage(message);
       ++merged_count;
       if (repeat_count > 1) { merged_repeated_count += (repeat_count - 1); }
     }
   }
   const nc::Program merged = merger.merge();
-  QString status_message = "Merged ";
-  status_message.append(QString::number(merged_count))
+  message = QString("Merged ")
+    .append(QString::number(merged_count))
     .append(" files (")
     .append(QString::number(merged_repeated_count))
     .append(" repeats) -> ")
     .append(output_name);
-  emit statusMessage(status_message, 30000);
+  emit consoleMessage(message);
+  emit statusMessage(message, 30000);
   emit programCreated(output_name, "", merged);
 }

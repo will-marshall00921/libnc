@@ -27,15 +27,22 @@ FileManager::~FileManager() noexcept {
 }
 
 void FileManager::loadFile(QString filepath) {
-  emit statusMessage(QString("Reading file: ").append(filepath), 0);
+  QString message = QString("Reading file: ").append(filepath);
+  emit statusMessage(message, 0);
+  emit consoleMessage(message);
   nc::Program program;
   try {
     program = nc::read_program(filepath.toStdString());
   } catch (const std::exception& e) {
-    emit fileError(QString("Failed to load file: ").append(e.what()));
-    emit statusMessage(QString("Failed to load file: ").append(filepath), 0);
+    message = QString("Failed to load file '").append(filepath).append("'");
+    const QString verbose_message = (message + QString(": ").append(e.what()));
+    emit fileError(verbose_message);
+    emit statusMessage(message, 30000);
+    emit consoleMessage(verbose_message);
     return;
   }
+  message = QString("File '").append(filepath).append("' read successfully!");
+  emit consoleMessage(message);
   QFileInfo info(filepath);
   emit fileLoaded(
     info.baseName(),
@@ -43,8 +50,7 @@ void FileManager::loadFile(QString filepath) {
     program
   );
   emit statusMessage(
-    QString("File '").append(filepath)
-      .append("' loaded successfully!"), 
-    5000
+    message, 
+    30000
   );
 }

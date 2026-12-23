@@ -44,6 +44,7 @@ class MirrorUtility : public QDialog {
     void programCreated(QString friendly_name, QString, const nc::Program& prog);
     void requestProgramClose(QString friendly_name);
     void statusMessage(QString msg, int timeout);
+    void consoleMessage(QString message);
 
   private slots:
     void onTargetComboBoxCurrentTextChanged(const QString& text);

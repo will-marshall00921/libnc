@@ -116,17 +116,24 @@ void MirrorUtility::doMirror() {
     m_program_manager->index_of_entry(m_target_name)
   );
   const double normal_angle_radians = (m_angle * 3.141592653589793 / 180.);
+  QString message("Starting mirror operation on '");
+  message.append(m_target_name).append("'...");
+  emit consoleMessage(message);
   const nc::Program mirrored = nc::mirror_program(
     target_entry.program,
     std::cos(normal_angle_radians), std::sin(normal_angle_radians), 0.0,
     m_reference_position[0], m_reference_position[1], 0.0
   );
+  message = QString("Mirror operation completed successfully!");
   if (!m_should_mirror_copy) {
     emit requestProgramClose(m_target_name);
     m_output_name = m_target_name;
-  } else if (m_output_name.isEmpty()) { return; }
+  } else if (m_output_name.isEmpty()) { 
+    // TODO: Prevent the user from even getting to here without an output name when necessary
+    return; 
+  }
   emit programCreated(m_output_name, QString(""), mirrored);
-  QString message = "Mirror complete! (";
+  message = "Mirror complete! (";
   message.append(QString::number(mirrored.size()))
     .append(")");
   emit statusMessage(message, 30000);

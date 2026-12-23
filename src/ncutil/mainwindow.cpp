@@ -26,13 +26,20 @@ MainWindow::MainWindow() : QMainWindow(nullptr)
                          , m_view_manager { new ViewManager }
                          , m_settings("WMAudio", "ncutil", this)
                          , m_program_manager { new ProgramManager(this) }
+                         , m_console { new ConsoleDockWidget(this) }
                          {
-  this->initializeSettings();
   ui->setupUi(this);
+  this->initializeSettings();
   m_view_manager->assignView(ui->graphicsView);
+  m_console->setAllowedAreas(Qt::BottomDockWidgetArea);
+  m_console->setFeatures(QDockWidget::DockWidgetClosable);
+  this->setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
+  this->addDockWidget(Qt::BottomDockWidgetArea, m_console);
   this->connectActions();
   this->connectStatusBar();
   this->connectFileManager();
+  this->connectConsole();
+  m_console->showMessageAtBottom(QString("Welcome to ncutil!"));
   connect(
     ui->fileListWidget,
     &QListWidget::itemSelectionChanged,
@@ -143,6 +150,32 @@ void MainWindow::onActionZoomFit() {
   m_view_manager->fitView();
 }
 
+#define CONNECT_UTILITY(utility_ptr, utility_class)                             \
+  connect(                                                                      \
+    utility_ptr,                                                                \
+    &utility_class::programCreated,                                             \
+    this,                                                                       \
+    &MainWindow::onFileManagerFileLoaded                                        \
+  );                                                                            \
+  connect(                                                                      \
+    utility_ptr,                                                                \
+    &utility_class::requestProgramClose,                                        \
+    this,                                                                       \
+    &MainWindow::closeFile                                                      \
+  );                                                                            \
+  connect(                                                                      \
+    utility_ptr,                                                                \
+    &utility_class::statusMessage,                                              \
+    ui->statusBar,                                                              \
+    &QStatusBar::showMessage                                                    \
+  );                                                                            \
+  connect(                                                                      \
+    utility_ptr,                                                                \
+    &utility_class::consoleMessage,                                             \
+    m_console,                                                                  \
+    &ConsoleDockWidget::showMessageAtBottom                                     \
+  )
+
 void MainWindow::onActionMerge() {
   QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
   MergeUtility* merge_utility = nullptr;
@@ -166,121 +199,135 @@ void MainWindow::onActionMerge() {
   }
   merge_utility->setAttribute(Qt::WA_DeleteOnClose);
   merge_utility->setModal(true);
-  connect(
-    merge_utility,
-    &MergeUtility::programCreated,
-    this,
-    &onFileManagerFileLoaded
-  );
-  connect(
-    merge_utility,
-    &MergeUtility::requestProgramClose,
-    this,
-    &closeFile
-  );
-  connect(
-    merge_utility,
-    &MergeUtility::statusMessage,
-    ui->statusBar,
-    &QStatusBar::showMessage
-  );
+  CONNECT_UTILITY(merge_utility, MergeUtility);
   merge_utility->open();
 }
 
-void MainWindow::onActionTranslate() {
-  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
-  TranslateUtility* translate_utility = new TranslateUtility(
-    m_program_manager,
-    (selections.isEmpty()) ? ("") : (selections.back()->text()),
-    this
-  );
-  translate_utility->setAttribute(Qt::WA_DeleteOnClose);
-  translate_utility->setModal(true);
-  connect(
-    translate_utility,
-    &TranslateUtility::programCreated,
-    this,
-    &onFileManagerFileLoaded
-  );
-  connect(
-    translate_utility,
-    &TranslateUtility::requestProgramClose,
-    this,
-    &closeFile
-  );
-  connect(
-    translate_utility,
-    &TranslateUtility::statusMessage,
-    ui->statusBar,
-    &QStatusBar::showMessage
-  );
-  translate_utility->open();
-}
+#define SIMPLE_UTILITY_ACTIONS                                                  \
+  X(Translate)                                                                  \
+  X(Rotate)                                                                     \
+  X(Mirror)                                                                     
+#define X(action_name_base)                                                     \
+  void MainWindow::onAction##action_name_base() {                               \
+    QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();   \
+    action_name_base##Utility* utility_ptr = new action_name_base##Utility(     \
+      m_program_manager,                                                        \
+      (selections.isEmpty()) ? ("") : (selections.back()->text()),              \
+      this                                                                      \
+    );                                                                          \
+    utility_ptr->setAttribute(Qt::WA_DeleteOnClose);                            \
+    utility_ptr->setModal(true);                                                \
+    CONNECT_UTILITY(utility_ptr, action_name_base##Utility);                    \
+    utility_ptr->open();                                                        \
+  }
+SIMPLE_UTILITY_ACTIONS
+#undef X
 
-void MainWindow::onActionRotate() {
-  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
-  RotateUtility* rotate_utility = new RotateUtility(
-    m_program_manager,
-    (selections.isEmpty()) ? ("") : (selections.back()->text()),
-    this
-  );
-  rotate_utility->setAttribute(Qt::WA_DeleteOnClose);
-  rotate_utility->setModal(true);
-  connect(
-    rotate_utility,
-    &RotateUtility::programCreated,
-    this,
-    &onFileManagerFileLoaded
-  );
-  connect(
-    rotate_utility,
-    &RotateUtility::requestProgramClose,
-    this,
-    &closeFile
-  );
-  connect(
-    rotate_utility,
-    &RotateUtility::statusMessage,
-    ui->statusBar,
-    &QStatusBar::showMessage
-  );
-  rotate_utility->open();
-}
+// void MainWindow::onActionTranslate() {
+//   QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+//   TranslateUtility* translate_utility = new TranslateUtility(
+//     m_program_manager,
+//     (selections.isEmpty()) ? ("") : (selections.back()->text()),
+//     this
+//   );
+//   translate_utility->setAttribute(Qt::WA_DeleteOnClose);
+//   translate_utility->setModal(true);
+//   connect(
+//     translate_utility,
+//     &TranslateUtility::programCreated,
+//     this,
+//     &onFileManagerFileLoaded
+//   );
+//   connect(
+//     translate_utility,
+//     &TranslateUtility::requestProgramClose,
+//     this,
+//     &closeFile
+//   );
+//   connect(
+//     translate_utility,
+//     &TranslateUtility::statusMessage,
+//     ui->statusBar,
+//     &QStatusBar::showMessage
+//   );
+//   translate_utility->open();
+// }
 
-void MainWindow::onActionMirror() {
-  QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
-  MirrorUtility* mirror_utility = new MirrorUtility(
-    m_program_manager,
-    (selections.isEmpty()) ? ("") : (selections.back()->text()),
-    this
-  );
-  mirror_utility->setAttribute(Qt::WA_DeleteOnClose);
-  mirror_utility->setModal(true);
-  connect(
-    mirror_utility,
-    &MirrorUtility::programCreated,
-    this,
-    &onFileManagerFileLoaded
-  );
-  connect(
-    mirror_utility,
-    &MirrorUtility::requestProgramClose,
-    this,
-    &closeFile
-  );
-  connect(
-    mirror_utility,
-    &MirrorUtility::statusMessage,
-    ui->statusBar,
-    &QStatusBar::showMessage
-  );
-  mirror_utility->open();
-}
+// void MainWindow::onActionRotate() {
+//   QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+//   RotateUtility* rotate_utility = new RotateUtility(
+//     m_program_manager,
+//     (selections.isEmpty()) ? ("") : (selections.back()->text()),
+//     this
+//   );
+//   rotate_utility->setAttribute(Qt::WA_DeleteOnClose);
+//   rotate_utility->setModal(true);
+//   connect(
+//     rotate_utility,
+//     &RotateUtility::programCreated,
+//     this,
+//     &onFileManagerFileLoaded
+//   );
+//   connect(
+//     rotate_utility,
+//     &RotateUtility::requestProgramClose,
+//     this,
+//     &closeFile
+//   );
+//   connect(
+//     rotate_utility,
+//     &RotateUtility::statusMessage,
+//     ui->statusBar,
+//     &QStatusBar::showMessage
+//   );
+//   rotate_utility->open();
+// }
+
+// void MainWindow::onActionMirror() {
+//   QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();
+//   MirrorUtility* mirror_utility = new MirrorUtility(
+//     m_program_manager,
+//     (selections.isEmpty()) ? ("") : (selections.back()->text()),
+//     this
+//   );
+//   mirror_utility->setAttribute(Qt::WA_DeleteOnClose);
+//   mirror_utility->setModal(true);
+//   connect(
+//     mirror_utility,
+//     &MirrorUtility::programCreated,
+//     this,
+//     &onFileManagerFileLoaded
+//   );
+//   connect(
+//     mirror_utility,
+//     &MirrorUtility::requestProgramClose,
+//     this,
+//     &closeFile
+//   );
+//   connect(
+//     mirror_utility,
+//     &MirrorUtility::statusMessage,
+//     ui->statusBar,
+//     &QStatusBar::showMessage
+//   );
+//   mirror_utility->open();
+// }
 
 void MainWindow::onManualInspectorClosed(bool visible) {
   if (visible) { return; }
   QSignalBlocker check_state_blocker(ui->actionInspector);
   ui->actionInspector->setChecked(false);
+}
+
+void MainWindow::onActionConsole(bool checked) {
+  QSignalBlocker visibility_state_blocker(*m_console);
+  m_console->setVisible(checked);
+}
+
+void MainWindow::onManualConsoleClosed(bool visible) {
+  if (visible) { return; }
+  QSignalBlocker check_state_blocker(ui->actionConsole);
+  ui->actionConsole->setChecked(false);
 }
 
 void MainWindow::onFileManagerFileLoaded(QString friendly_name, QString fpath, nc::Program prog) {
@@ -389,7 +436,8 @@ void MainWindow::connectActions() {
   #undef X
   
   #define CHECKABLE_ACTIONS \
-    X(Inspector)
+    X(Inspector)            \
+    X(Console)
   
   #define X(action_name)        \
     connect(                    \
@@ -408,6 +456,12 @@ void MainWindow::connectActions() {
     &QDockWidget::visibilityChanged,
     this,
     &onManualInspectorClosed
+  );
+  connect(
+    m_console,
+    &ConsoleDockWidget::visibilityChanged,
+    this,
+    &onManualConsoleClosed
   );
 }
 
@@ -442,6 +496,21 @@ void MainWindow::connectFileManager() {
     this,
     &onFileManagerFileError
   );
+}
+
+void MainWindow::connectConsole() {
+  #define CONSOLE_LOG_OBJECTS                                                   \
+    X(m_file_manager, FileManager)                                              \
+    X(m_view_manager, ViewManager)                                              
+  #define X(object_ptr, class)                                                  \
+    connect(                                                                    \
+      object_ptr,                                                               \
+      &class::consoleMessage,                                                   \
+      m_console,                                                                \
+      &ConsoleDockWidget::showMessageAtBottom                                   \
+    );
+  CONSOLE_LOG_OBJECTS
+  #undef X
 }
 
 void MainWindow::initializeSettings() {

@@ -119,18 +119,26 @@ void RotateUtility::doRotation() {
   const auto target_entry = m_program_manager->get_entry(
     m_program_manager->index_of_entry(m_target_name)
   );
+  QString message("Starting rotation operation on '");
+  message.append(m_target_name).append("'...");
+  emit consoleMessage(message);
   const nc::Program rotated = nc::rotate_program(
     target_entry.program,
     m_angle,
     m_axis_position[0], m_axis_position[1], 0.0,
     0.0, 0.0, 1.0
   );
+  message = QString("Rotation operation completed successfully!");
+  emit consoleMessage(message);
   if (!m_should_rotate_copy) {
     emit requestProgramClose(m_target_name);
     m_output_name = m_target_name;
-  } else if (m_output_name.isEmpty()) { return; }
+  } else if (m_output_name.isEmpty()) {
+    // TODO: Prevent the user from even getting to here without an output name when necessary
+    return; 
+  }
   emit programCreated(m_output_name, QString(""), rotated);
-  QString message = "Rotation complete! (";
+  message = "Rotation complete! (";
   message.append(QString::number(m_angle))
     .append(" deg, [")
     .append(QString::number(m_axis_position[0]))

@@ -113,6 +113,7 @@ class ViewManager : public QObject {
 
   signals:
     void statusMessage(QString msg, int timeout);
+    void consoleMessage(QString message);
 };
 
 #endif // VIEWMANAGER_HPP

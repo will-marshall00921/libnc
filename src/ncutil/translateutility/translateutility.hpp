@@ -53,6 +53,7 @@ class TranslateUtility : public QDialog {
     void programCreated(QString friendly_name, QString, const nc::Program& program);
     void requestProgramClose(QString friendly_name);
     void statusMessage(QString msg, int timeout);
+    void consoleMessage(QString message);
 
   private:
     void doTranslation();
