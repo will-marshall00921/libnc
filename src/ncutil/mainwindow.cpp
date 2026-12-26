@@ -8,6 +8,7 @@
 #include "translateutility.hpp"
 #include "rotateutility.hpp"
 #include "mirrorutility.hpp"
+#include "coolingbreakutility.hpp"
 
 #include <QtWidgets/QApplication>
 #include <QtCore/QMetaObject>
@@ -206,7 +207,8 @@ void MainWindow::onActionMerge() {
 #define SIMPLE_UTILITY_ACTIONS                                                  \
   X(Translate)                                                                  \
   X(Rotate)                                                                     \
-  X(Mirror)                                                                     
+  X(Mirror)                                                                     \
+  X(CoolingBreaks)
 #define X(action_name_base)                                                     \
   void MainWindow::onAction##action_name_base() {                               \
     QList<QListWidgetItem*> selections = ui->fileListWidget->selectedItems();   \
@@ -409,26 +411,27 @@ void MainWindow::closeFile(const QString& friendly_name) {
 }
 
 void MainWindow::connectActions() {
-  #define ACTIONS \
-    X(Exit)       \
-    X(Open)       \
-    X(CloseFiles) \
-    X(Save)       \
-    X(SaveAs)     \
-    X(ZoomIn)     \
-    X(ZoomOut)    \
-    X(ZoomFit)    \
-    X(Merge)      \
-    X(Translate)  \
-    X(Rotate)     \
-    X(Mirror)
+  #define ACTIONS                                                               \
+    X(Exit)                                                                     \
+    X(Open)                                                                     \
+    X(CloseFiles)                                                               \
+    X(Save)                                                                     \
+    X(SaveAs)                                                                   \
+    X(ZoomIn)                                                                   \
+    X(ZoomOut)                                                                  \
+    X(ZoomFit)                                                                  \
+    X(Merge)                                                                    \
+    X(Translate)                                                                \
+    X(Rotate)                                                                   \
+    X(Mirror)                                                                   \
+    X(CoolingBreaks)
 
-  #define X(action_name)        \
-  connect(                      \
-    ui->action##action_name ,   \
-    &QAction::triggered,        \
-    this,                       \
-    &onAction##action_name      \
+  #define X(action_name)                                                        \
+  connect(                                                                      \
+    ui->action##action_name ,                                                   \
+    &QAction::triggered,                                                        \
+    this,                                                                       \
+    &onAction##action_name                                                      \
   );
   
   ACTIONS

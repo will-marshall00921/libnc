@@ -58,6 +58,7 @@ class MainWindow : public QMainWindow {
     void onManualInspectorClosed(bool visible);
     void onActionConsole(bool checked);
     void onManualConsoleClosed(bool visible);
+    void onActionCoolingBreaks();
 
     void onFileManagerFileLoaded(QString friendly_name, QString, nc::Program);
     void onFileManagerFileError(QString message);

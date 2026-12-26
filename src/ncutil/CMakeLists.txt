@@ -49,6 +49,11 @@ add_subdirectory(
   "${CMAKE_CURRENT_BINARY_DIR}/consoledockwidget"
 )
 
+add_subdirectory(
+  "breakutility"
+  "${CMAKE_CURRENT_BINARY_DIR}/breakutility"
+)
+
 qt_add_resources(RESOURCE_SOURCES ncutil_icons.qrc)
 qt_add_executable(ncutil
   main.cpp
@@ -78,12 +83,14 @@ target_link_libraries(ncutil
     ncutil_rotateutility
     ncutil_mirrorutility
     ncutil_console
+    ncutil_breakutility
 )
 target_compile_options(ncutil PRIVATE "-g")
-set_target_properties(ncutil
-  PROPERTIES
-    WIN32_EXECUTABLE TRUE
-)
+# TODO: Cleanup from debugging
+# set_target_properties(ncutil
+#   PROPERTIES
+#     WIN32_EXECUTABLE TRUE
+# )
 qt_generate_deploy_script(
   OUTPUT_SCRIPT DEPLOY_NCUTIL_SCRIPT
   TARGET ncutil
