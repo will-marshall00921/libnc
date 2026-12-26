@@ -185,9 +185,9 @@ int main(int argc, char** argv) {
         output_program.push_back(pause_code[1]);
         nc::Block resume_block(nc::Code::NullCode, {});
         if (machine_state.spindle_status() == nc::MachineState::SPINDLE_CW) {
-          resume_block = nc::Block(nc::Code::M2, {{nc::Param::S, machine_state.spindle_speed()}});
-        } else {
           resume_block = nc::Block(nc::Code::M3, {{nc::Param::S, machine_state.spindle_speed()}});
+        } else {
+          resume_block = nc::Block(nc::Code::M4, {{nc::Param::S, machine_state.spindle_speed()}});
         }
         output_program.push_back(resume_block);
         if (args.verbose_mode) {

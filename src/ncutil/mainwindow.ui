@@ -71,6 +71,7 @@
     <addaction name="actionTranslate"/>
     <addaction name="actionRotate"/>
     <addaction name="actionMirror"/>
+    <addaction name="actionCoolingBreaks"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuView"/>
@@ -316,6 +317,11 @@
    </property>
    <property name="shortcutContext">
     <enum>Qt::ShortcutContext::WindowShortcut</enum>
+   </property>
+  </action>
+  <action name="actionCoolingBreaks">
+   <property name="text">
+    <string>Cooling Breaks</string>
    </property>
   </action>
  </widget>
