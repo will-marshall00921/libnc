@@ -39,7 +39,9 @@ nc::Program nc::ProgramMerger::merge() const {
   }
   ret.reserve(total_lines);
   for (const nc::ProgramMerger::MergeEntry& entry : m_entries) {
-    ret.insert(ret.end(), entry.program.begin(), entry.program.end());
+    for (unsigned int n = 0 ; n < entry.count ; ++n) {
+      ret.insert(ret.end(), entry.program.begin(), entry.program.end());
+    }
   }
   ret.push_back(
     nc::Block(nc::Code::M30, {})
