@@ -31,6 +31,7 @@ NCMERGE      | Enable building ncmerge                      | ON
 NCTRANSLATE  | Enable building nctranslate                  | ON
 NCROTATE     | Enable building ncrotate                     | ON
 NCBREAK      | Enable building ncbreak                      | ON
+NCMIRROR     | Enable building ncmirror                     | ON
 NCUTIL       | Enable building ncutil, requires Qt6         | ON
 LIBNC_DOCS   | Enable the libnc Doxygen documentation build | ON
 
@@ -148,3 +149,28 @@ Flag to enable verbose console output during processing.
 
 #### -h, --help
 Prints a help message.
+
+## ncmirror
+### Description
+  Mirrors a GCode program over a specified plane.
+### Usage
+  ```
+  $ ncmirror -i [input_path] -o [output_path] -x0 [reference_x_position] -y0 [reference_y_position] -z0 [reference_z_position] -nx [normal_x] -ny [normal_y] -nz [normal_z]
+  ```
+### Arguments
+#### REQUIRED: -i, --input-file
+Filepath of the GCode program to load.
+#### REQUIRED: -o, --output-file
+Filepath to save the resulting GCode program at.
+#### -x0, --reference-x-position
+The x-position of the mirror plane reference point.
+#### -y0, --reference-y-position
+The y-position of the mirror plane reference point.
+#### -z0, --reference-z-position
+The z-position of the mirror plane reference point.
+#### -nx, --normal-x-component
+The x-component of the mirror plane normal vector. When specified, a value must also be specified for the `-ny` argument. The default value is 1.
+#### -ny, --normal-y-component
+The y-component of the mirror plane normal vector. When specified, a value must also be specified for the `-nx` argument. The default value is 0.
+#### -nz, --normal-z-component
+The z-component of the mirror plane normal vector. The default value is 0.

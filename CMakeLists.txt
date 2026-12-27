@@ -12,7 +12,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     )
 endif()
 
-project(libnc VERSION 0.16.1 LANGUAGES CXX)
+project(libnc VERSION 0.17.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,6 +23,7 @@ option(NCMERGE "Enable building ncmerge" ON)
 option(NCTRANSLATE "Enable building nctranslate" ON)
 option(NCROTATE "Enable building ncrotate" ON)
 option(NCBREAK "Enable building ncbreak" ON)
+option(NCMIRROR "Enable building ncmirror" ON)
 option(NCUTIL "Enable building the ncutil GUI" ON)
 option(LIBNC_DOCS "Enable the libnc Doxygen documentation build" ON)
 
@@ -50,6 +51,10 @@ endif()
 
 if (${NCBREAK})
   add_subdirectory("src/ncbreak" "${CMAKE_CURRENT_BINARY_DIR}/ncbreak")
+endif()
+
+if (${NCMIRROR})
+  add_subdirectory("src/ncmirror" "${CMAKE_CURRENT_BINARY_DIR}/ncmirror")
 endif()
 
 if (${NCUTIL})
